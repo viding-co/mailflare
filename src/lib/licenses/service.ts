@@ -52,20 +52,14 @@ export async function getLicenseStatus(env: CloudflareEnv): Promise<LicenseStatu
 	return toLicenseStatus(await getOrCreateLicenseSettings(env));
 }
 
+// Fork change: every licensed feature (accounts, branding, shared mailboxes, forwarding) is free and unlimited on every plan.
+const UNLOCKED = { canCustomizeBranding: true, canManageAccounts: true, canShareMailboxes: true, accountSeatLimit: null, canForwardEmail: true } as const;
+
 export async function getLicenseEntitlements(env: CloudflareEnv): Promise<LicenseEntitlements> {
 	try {
-		const status = await getLicenseStatus(env);
-		// Fork change: account management is free and unlimited on every plan. Team still unlocks shared mailboxes.
-		return {
-			plan: status.plan,
-			canCustomizeBranding: status.active,
-			canManageAccounts: true,
-			canShareMailboxes: status.active && status.plan === "team",
-			accountSeatLimit: null,
-			canForwardEmail: status.active,
-		};
+		return { plan: (await getLicenseStatus(env)).plan, ...UNLOCKED };
 	} catch {
-		return { plan: "community", canCustomizeBranding: false, canManageAccounts: true, canShareMailboxes: false, accountSeatLimit: null, canForwardEmail: false };
+		return { plan: "community", ...UNLOCKED };
 	}
 }
 
