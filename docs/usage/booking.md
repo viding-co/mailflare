@@ -30,7 +30,7 @@ The meeting appears on your calendar. The guest who booked gets a confirmation e
 | To | Do this |
 | --- | --- |
 | Change the email | Edit **Confirmation email**; empty fields use the default |
-| Add co-hosts (Team license, admins) | **Add a host**; times must suit everyone. Up to 20 hosts. |
+| Add co-hosts (admins) | **Add a host**; times must suit everyone. Up to 20 hosts. |
 | Pause bookings | **Turn off** |
 | Change your username in the link | Ask an admin |
 

@@ -4,7 +4,7 @@ Add accounts, create mailboxes, share inboxes and add aliases. For administrator
 
 ## Prerequisites
 
-- No license is needed for account management. Shared inboxes need a Team license.
+- No license is needed for account management or shared inboxes.
 
 ## Add a person
 
