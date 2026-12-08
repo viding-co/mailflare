@@ -113,6 +113,15 @@ Tools: `get_calendars`, `get_schedule`, `search_events`, `get_event`, `find_free
 - No invitations or cancellations are sent.
 - Use ISO 8601 times with offsets. Schedule and free-time ranges are limited to 90 days.
 
+### Booking tools
+
+MCP keys only, with the same permissions as calendar tools: **Read calendar** for `list_booking_events` and `get_booking_slots`, **Manage calendar** for `create_booking_event`, `update_booking_event`, `delete_booking_event` and `book_booking_slot`.
+
+- They work on the key user's own [booking pages](usage/booking.md) and return each event's public link.
+- Changes save at once. `update_booking_event` keeps omitted fields; `enabled` turns an event on or off.
+- An event created over MCP has its owner as the only host. Add co-hosts in the app; updates keep them.
+- `book_booking_slot` books a time from `get_booking_slots` on an enabled event, as a guest would: the meeting goes on every host's calendar and the guest gets the confirmation email from the owner's mailbox.
+
 ### Admin tools
 
 Create a separate key in **Admin → API keys**. It manages domains, accounts, mailboxes and storage, but cannot read mail. See [API](api.md#account-and-mailbox-management).
