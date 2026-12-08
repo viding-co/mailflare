@@ -48,7 +48,7 @@ export async function POST(request: Request) {
 	const [taken] = await db.select({ id: bookingEvents.id }).from(bookingEvents).where(and(eq(bookingEvents.userId, user.id), eq(bookingEvents.slug, input.slug))).limit(1);
 	if (taken) return NextResponse.json({ error: "This event link is already in use." }, { status: 409 });
 	try {
-		const [event] = await db.insert(bookingEvents).values({ ...input, id: newId("book"), userId: user.id, hostIds: JSON.stringify(hostIds), weekdays: JSON.stringify(input.weekdays), timeRanges: JSON.stringify(input.timeRanges) }).returning();
+		const [event] = await db.insert(bookingEvents).values({ ...input, id: newId("book"), userId: user.id, hostIds: JSON.stringify(hostIds), weekdays: JSON.stringify(input.weekdays), timeRanges: JSON.stringify(input.timeRanges), questions: JSON.stringify(input.questions) }).returning();
 		if (confirmation) {
 			try {
 				await saveConfirmationTemplate(db, event.id, confirmation);

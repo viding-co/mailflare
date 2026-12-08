@@ -6,12 +6,13 @@ import { newId } from "@/lib/ids";
 import { assertResolvesPublic, isPublicHttpsUrl, PUBLIC_HTTPS_URL_MESSAGE } from "@/lib/security/public-url";
 import { publicFetch } from "@/lib/security/public-fetch";
 
-export type WebhookEventType = "message.inbound" | "message.outbound" | "message.failed";
+export type WebhookEventType = "message.inbound" | "message.outbound" | "message.failed" | "booking.created";
 
 export const WEBHOOK_EVENT_TYPES: WebhookEventType[] = [
 	"message.inbound",
 	"message.outbound",
 	"message.failed",
+	"booking.created",
 ];
 
 /** Retry work is carried on the existing outbound queue so no new binding is required. */
@@ -121,6 +122,7 @@ async function attemptDelivery(
 				"X-Email-Platform-Event": delivery.eventType,
 				"X-Email-Platform-Delivery": delivery.id,
 				"X-Email-Platform-Attempt": String(attempts),
+				...(hook.authToken ? { Authorization: `Bearer ${hook.authToken}` } : {}),
 			},
 			body: delivery.payload,
 		});

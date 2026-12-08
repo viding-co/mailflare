@@ -547,15 +547,20 @@ export const domainRoutingRuleSchema = z
 		}
 	});
 
+const webhookEvents = z.enum(["message.inbound", "message.outbound", "message.failed", "booking.created"]);
+// Sent as `Authorization: Bearer <token>`, so it must be a single header-safe token.
+const webhookAuthToken = z.string().trim().min(1).max(500).regex(/^[^\s\x00-\x1f\x7f]+$/, "Token cannot contain spaces or control characters");
+
 export const webhookSchema = z.object({
 	...recoveryProofFields,
 	url: z.string().url().max(2048).refine(isPublicHttpsUrl, PUBLIC_HTTPS_URL_MESSAGE),
 	description: z.string().trim().max(200).optional(),
 	events: z
-		.array(z.enum(["message.inbound", "message.outbound", "message.failed"]))
+		.array(webhookEvents)
 		.min(1)
-		.max(3),
+		.max(4),
 	maxAttempts: z.number().int().min(1).max(10).default(5),
+	authToken: webhookAuthToken.optional(),
 });
 
 export const webhookUpdateSchema = z.object({
@@ -563,11 +568,12 @@ export const webhookUpdateSchema = z.object({
 	url: z.string().url().max(2048).refine(isPublicHttpsUrl, PUBLIC_HTTPS_URL_MESSAGE).optional(),
 	description: z.string().trim().max(200).nullish(),
 	events: z
-		.array(z.enum(["message.inbound", "message.outbound", "message.failed"]))
+		.array(webhookEvents)
 		.min(1)
-		.max(3)
+		.max(4)
 		.optional(),
 	enabled: z.boolean().optional(),
 	maxAttempts: z.number().int().min(1).max(10).optional(),
 	rotateSecret: z.literal(true).optional(),
+	authToken: webhookAuthToken.nullable().optional(),
 });

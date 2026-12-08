@@ -1,6 +1,6 @@
 export const SETTINGS_PARAM = "settings";
 
-const SECTIONS = ["account", "inbox", "security", "api-keys", "app-passwords", "mcp-credentials", "rules", "mailboxes", "import", "export"] as const;
+const SECTIONS = ["account", "inbox", "security", "api-keys", "app-passwords", "mcp-credentials", "webhooks", "rules", "mailboxes", "import", "export"] as const;
 const ALIASES: Record<string, SettingsSection> = { "auto-reply": "inbox", "import-export": "import" };
 
 export type SettingsSection = (typeof SECTIONS)[number];

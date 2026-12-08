@@ -29,6 +29,10 @@ export const settingsNavSections: SettingsNavSection[] = [
 				labelKey: "settings.nav.mcpCredentials",
 			},
 			{
+				href: "/settings/webhooks",
+				labelKey: "admin.nav.webhooks",
+			},
+			{
 				href: "/settings/rules",
 				labelKey: "settings.nav.rules",
 			},

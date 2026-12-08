@@ -6,6 +6,7 @@ import SecurityPage from "@/app/(settings)/settings/security/page";
 import ApiKeysPage from "@/app/(settings)/settings/api-keys/page";
 import AppPasswordsPage from "@/app/(settings)/settings/app-passwords/page";
 import McpCredentialsPage from "@/app/(settings)/settings/mcp-credentials/page";
+import WebhooksPage from "@/app/(settings)/settings/webhooks/page";
 import RulesPage from "@/app/(settings)/settings/rules/page";
 import MailboxesPage from "@/app/(admin)/mailboxes/page";
 import ImportPage from "@/app/(settings)/settings/import/page";
@@ -27,6 +28,7 @@ const PAGES: Record<SettingsSection, ComponentType> = {
 	"api-keys": ApiKeysPage,
 	"app-passwords": AppPasswordsPage,
 	"mcp-credentials": McpCredentialsPage,
+	"webhooks": WebhooksPage,
 	"rules": RulesPage,
 	"mailboxes": MailboxesPage,
 	"import": ImportPage,

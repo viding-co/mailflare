@@ -6,7 +6,6 @@ import { webhookDeliveries, webhooks } from "@/db/schema";
 import { parseWebhookEvents } from "@/lib/email/webhooks";
 import { summariseDeliveryStats } from "./utils";
 import { requireSessionUser } from "@/lib/api/auth";
-import { isPrimaryAdmin } from "@/lib/auth/admin";
 import { newId } from "@/lib/ids";
 import { webhookSchema } from "@/lib/validators";
 import { readJsonBody } from "@/lib/http/request";
@@ -21,7 +20,6 @@ export async function GET(request: Request) {
 	const auth = await requireSessionUser(env, request);
 	if (auth.error) return auth.error;
 	const user = auth.user;
-	if (!isPrimaryAdmin(user)) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 	const db = getDb(env);
 	const rows = await db
 		.select()
@@ -49,6 +47,7 @@ export async function GET(request: Request) {
 			events: parseWebhookEvents(w.events),
 			enabled: w.enabled,
 			maxAttempts: w.maxAttempts,
+			hasAuthToken: !!w.authToken,
 			createdAt: w.createdAt,
 			stats: summariseDeliveryStats(stats, w.id),
 		})),
@@ -60,7 +59,6 @@ export async function POST(request: Request) {
 	const auth = await requireSessionUser(env, request);
 	if (auth.error) return auth.error;
 	const user = auth.user;
-	if (!isPrimaryAdmin(user)) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 	if (!hasValidSessionMutationOrigin(request)) return NextResponse.json({ error: "Invalid origin" }, { status: 403 });
 	let body: unknown;
 	try {
@@ -91,6 +89,7 @@ export async function POST(request: Request) {
 		events: JSON.stringify(parsed.data.events),
 		enabled: true,
 		maxAttempts: parsed.data.maxAttempts,
+		authToken: parsed.data.authToken ?? null,
 	});
 
 	// The signing secret is shown once, at creation time, and never returned again.

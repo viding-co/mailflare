@@ -1,5 +1,9 @@
 import type { SessionUser } from "@/lib/auth/types";
 
+export type BookingQuestionType = "short_text" | "long_text" | "phone";
+
+export type BookingQuestion = { id: string; label: string; type: BookingQuestionType; required: boolean };
+
 export type BookingEventInput = {
 	name: string;
 	slug: string;
@@ -12,6 +16,7 @@ export type BookingEventInput = {
 	startTime: string;
 	endTime: string;
 	timeRanges: BookingTimeRange[];
+	questions: BookingQuestion[];
 	timeZone: string;
 	enabled: boolean;
 };

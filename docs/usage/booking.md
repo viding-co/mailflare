@@ -15,7 +15,8 @@ Share a link so people can book a free time on your calendar. Guests need no acc
 
 1. They pick a date and time.
 2. They enter name and email, and optional guests and notes.
-3. They select **Schedule Event**.
+3. They answer your questions, if any.
+4. They select **Schedule Event**.
 
 The meeting appears on your calendar. The guest who booked gets a confirmation email with a calendar file.
 
@@ -24,6 +25,14 @@ The meeting appears on your calendar. The guest who booked gets a confirmation e
 - Only free times are offered.
 - Bookable from 1 hour to 60 days ahead.
 - Times use the time zone shown in the event.
+
+## Questions
+
+In the editor, open **Questions** to ask guests more than name, email and notes. Add up to 10 questions; each is short text, long text or a phone number, and can be required. Reorder them with the arrows. Answers go into the meeting description (`Label: answer`) and the webhook. Through MCP, pass `questions` to `create_booking_event` or `update_booking_event` (it replaces the list) and `answers` by question id to `book_booking_slot`.
+
+## Webhook
+
+Each booking sends a `booking.created` event to your own webhooks (**Settings → Webhooks**), including the guest, time, answers and notes, in Calendly-style fields. Co-hosts do not get it unless it is their own event. See [Security](../security.md#webhooks).
 
 ## Customize
 

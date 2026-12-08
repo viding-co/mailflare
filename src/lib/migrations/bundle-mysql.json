@@ -568,6 +568,13 @@
       "statements": [
         "CREATE TABLE `backup_restore_state` (\n\t`id` varchar(191) NOT NULL,\n\t`status` varchar(64) NOT NULL,\n\t`safety_backup_key` longtext,\n\tCONSTRAINT `backup_restore_state_id` PRIMARY KEY(`id`)\n);"
       ]
+    },
+    {
+      "name": "0035_webhook_auth_token.sql",
+      "statements": [
+        "ALTER TABLE `webhooks` ADD `auth_token` text;",
+        "ALTER TABLE `booking_events` ADD `questions` longtext NOT NULL DEFAULT ('[]');"
+      ]
     }
   ]
 }

@@ -1200,6 +1200,8 @@ export const bookingEvents = sqliteTable(
 		startTime: text("start_time").notNull().default("09:00"),
 		endTime: text("end_time").notNull().default("17:00"),
 		timeRanges: text("time_ranges").notNull().default('[{"startTime":"09:00","endTime":"17:00"}]'),
+		// JSON array of BookingQuestion: what the guest is asked besides name, email and notes.
+		questions: text("questions").notNull().default("[]"),
 		timeZone: text("time_zone").notNull().default("UTC"),
 		enabled: bool("enabled").notNull().default(true),
 		createdAt: timestamp("created_at").notNull().$defaultFn(() => new Date()),
@@ -1277,6 +1279,8 @@ export const webhooks = sqliteTable("webhooks", {
 	description: text("description"),
 	url: text("url").notNull(),
 	secret: text("secret").notNull(),
+	// Optional bearer token sent as `Authorization: Bearer` (e.g. an OpenClaw hooks.token). Never returned by the API.
+	authToken: text("auth_token"),
 	events: text("events").notNull(),
 	enabled: bool("enabled").notNull().default(true),
 	maxAttempts: integer("max_attempts").notNull().default(5),
