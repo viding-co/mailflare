@@ -188,6 +188,46 @@ test("email pagination rejects invented and inaccessible cursors with retry guid
 	await assert.rejects(runEmailTool({ ...context, mailboxId: "mailbox-2" }, "list_emails", { folder: "inbox", cursor: "foreign-email" }), /Mailbox not found or permission denied/);
 });
 
+test("drafts accept bodyHtml next to or instead of plain body", async (t) => {
+	const context = await paginationContext(t);
+	const direct = { ...context, origin: "mcp" };
+	const db = context.env.DB.db;
+	const row = (id) => ({ ...db.prepare("SELECT text_body, html_body, snippet FROM messages WHERE id = ?").get(id) });
+	const html = '<p>Hai <strong>Budi</strong>, <a href="https://example.com/x">link</a></p><ul><li>satu</li></ul>';
+
+	const onlyHtml = await runEmailTool(context, "draft_email", { to: "customer@example.net", subject: "HTML", bodyHtml: `  ${html}\n` });
+	const stored = row(onlyHtml.draftId);
+	assert.equal(stored.html_body, html);
+	assert.equal(stored.text_body, "Hai Budi, link (https://example.com/x)\nsatu");
+	assert.ok(!/[<>]/.test(stored.text_body) && !/[<>]/.test(stored.snippet));
+
+	const both = await runEmailTool(context, "draft_reply", { emailId: "email-1", body: "Plain **text**", bodyHtml: "<p>Rich</p>" });
+	assert.deepEqual(row(both.draftId), { text_body: "Plain text", html_body: "<p>Rich</p>", snippet: "Plain text" });
+
+	const before = db.prepare("SELECT count(*) AS count FROM messages").get().count;
+	await assert.rejects(runEmailTool(context, "draft_email", { to: "customer@example.net", subject: "None" }), /body or bodyHtml/);
+	await assert.rejects(runEmailTool(context, "draft_reply", { emailId: "email-1" }), /body or bodyHtml/);
+	await assert.rejects(runEmailTool(context, "draft_email", { to: "customer@example.net", subject: "Empty", bodyHtml: "<p>&nbsp;</p><br><script>x()</script>" }), /empty/);
+	assert.equal(db.prepare("SELECT count(*) AS count FROM messages").get().count, before);
+
+	const edited = await runEmailTool(direct, "edit_draft", { draftId: onlyHtml.draftId, expectedRevision: 1, bodyHtml: "  <h1>Baru</h1><p>Isi</p>\n" });
+	assert.equal(edited.revision, 2);
+	assert.deepEqual({ text: row(onlyHtml.draftId).text_body, html: row(onlyHtml.draftId).html_body }, { text: "Baru\nIsi", html: "<h1>Baru</h1><p>Isi</p>" });
+	await assert.rejects(runEmailTool(direct, "edit_draft", { draftId: onlyHtml.draftId, expectedRevision: 2, bodyHtml: "<p> </p>" }), /empty/);
+	assert.equal(row(onlyHtml.draftId).html_body, "<h1>Baru</h1><p>Isi</p>");
+
+	const proposal = await runEmailTool(context, "edit_draft", { draftId: both.draftId, expectedRevision: 1, bodyHtml: "<p>Versi <em>baru</em></p>" });
+	assert.equal(proposal.status, "pending_approval");
+	assert.equal(proposal.changes.body, "Versi baru");
+	assert.equal(proposal.changes.bodyHtml, undefined);
+	assert.equal(proposal.edit.bodyHtml, "<p>Versi <em>baru</em></p>");
+
+	const plain = await runEmailTool(context, "draft_email", { to: "customer@example.net", subject: "Plain", body: "Hello **there**" });
+	assert.deepEqual(row(plain.draftId), { text_body: "Hello there", html_body: row(plain.draftId).html_body, snippet: "Hello there" });
+	assert.match(row(plain.draftId).html_body, /Hello there/);
+	assert.doesNotMatch(row(plain.draftId).html_body, /strong|\*\*/);
+});
+
 test("chat receives pagination correction guidance and can retry with a null cursor", async (t) => {
 	const context = await paginationContext(t);
 	const requests = [];

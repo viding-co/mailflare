@@ -100,6 +100,7 @@ Nothing happens until you press **Approve**. Permissions are checked again then.
 - Template tools return only templates saved under the key's mailboxes.
 - `get_attachment` downloads one attachment (ids from `get_email`) as a base64 resource, up to 10 MB. Files flagged as risky are refused with the reasons until the call passes `acknowledgeRisk: true`, as in the web download warning.
 - Use `update_draft`, then `request_send`, for immediate or scheduled delivery. Attachments are copied from emails in the allowed mailbox; add local files in the composer.
+- `draft_email`, `draft_reply` and `update_draft` take plain `body`, an HTML `bodyHtml` for formatted text, or both. HTML is stored as given and not sanitized on save; Mailflare's reader sanitizes it at render time. Without `body`, the plain-text part is derived from `bodyHtml`.
 - `list_emails` pages with a cursor. Omit `cursor` (or use `null`) first, then pass the returned `nextCursor` with the same mailbox and folder. `null` means the end. A cursor is a message ID; an invalid one returns retry instructions.
 
 ### Calendar tools

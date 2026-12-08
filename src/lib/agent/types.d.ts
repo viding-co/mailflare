@@ -11,6 +11,7 @@ export type AgentDraftEditInput = {
 	bcc?: string | null;
 	subject?: string;
 	body?: string;
+	bodyHtml?: string;
 	scheduledAt?: string | null;
 	addAttachments?: { sourceEmailId: string; attachmentId: string }[];
 	removeAttachmentIds?: string[];

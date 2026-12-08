@@ -16,14 +16,15 @@ import { htmlToReadableText } from "@/lib/email/reply-content-utils";
 import { updateMessageStatusForUser } from "@/lib/user";
 import type { AgentToolContext, EmailToolName } from "./types";
 import { getReplyRecipients } from "./reply";
-import { formatAgentDraftBody } from "./draft-format";
+import { formatAgentDraftContent } from "./draft-format";
 import { editAgentDraft } from "./edit-draft";
 import { requestAgentSend } from "./approvals/utils";
 import { toolEmailSchema } from "./schema-utils";
 import type { AgentDraftEditInput } from "./types";
 
 const id = z.string().min(1).max(160);
-const body = z.string().trim().min(1).max(40_000).describe("The recipient-facing email body as ordinary prose. Do not use Markdown or HTML formatting.");
+const body = z.string().trim().min(1).max(40_000).optional().describe("The recipient-facing email body as ordinary prose; no Markdown. For formatting use bodyHtml. Required unless bodyHtml is given.");
+const bodyHtml = z.string().trim().min(1).max(200_000).optional().describe("HTML body for formatted text (p, strong, em, ul/ol/li, a, br, headings, tables…). When body is omitted, the plain-text part is derived from it. Required unless body is given.");
 const limit = z.number().int().min(1).max(50).default(20);
 
 export const emailToolSchemas = {
@@ -31,13 +32,14 @@ export const emailToolSchemas = {
 	get_email: z.object({ emailId: id }),
 	get_thread: z.object({ emailId: id }),
 	search_emails: z.object({ query: z.string().trim().min(1).max(300), folder: z.enum(["inbox", "sent", "scheduled", "draft", "archived", "trash", "spam"]).optional(), limit }),
-	draft_email: z.object({ to: toolEmailSchema, subject: z.string().trim().min(1).max(500), body }),
-	draft_reply: z.object({ emailId: id, body, replyAll: z.boolean().default(false) }),
+	draft_email: z.object({ to: toolEmailSchema, subject: z.string().trim().min(1).max(500), body, bodyHtml }),
+	draft_reply: z.object({ emailId: id, body, bodyHtml, replyAll: z.boolean().default(false) }),
 	edit_draft: z.object({
 		draftId: id, expectedRevision: z.number().int().positive(),
 		from: z.string().max(320).optional(), to: z.string().max(2_000).optional(),
 		cc: z.string().max(2_000).nullable().optional(), bcc: z.string().max(2_000).nullable().optional(),
 		subject: z.string().max(500).optional(), body: z.string().max(40_000).optional(),
+		bodyHtml: z.string().max(200_000).optional().describe("HTML body for formatted text. When body is omitted, the plain-text part is derived from it."),
 		scheduledAt: z.string().max(40).nullable().optional(),
 		addAttachments: z.array(z.object({ sourceEmailId: id, attachmentId: id })).max(10).optional(),
 		removeAttachmentIds: z.array(id).max(10).optional(),
@@ -98,9 +100,10 @@ export async function mailboxSender(context: AgentToolContext) {
 	return getAuthorizedSenderAddress(context.env, { userId: context.user.id, mailboxId: context.mailboxId, from: `${mailbox.localPart}@${mailbox.hostname}` });
 }
 
-export async function createDraft(context: AgentToolContext, input: { to: string; cc?: string; subject: string; body: string; source?: typeof messages.$inferSelect }) {
+export async function createDraft(context: AgentToolContext, input: { to: string; cc?: string; subject: string; body?: string; bodyHtml?: string; source?: typeof messages.$inferSelect }) {
 	await requireAccess(context, true);
-	const formattedBody = formatAgentDraftBody(input.body);
+	const formattedBody = formatAgentDraftContent(input);
+	if (!formattedBody) throw new Error("Provide body or bodyHtml");
 	if (!formattedBody.text) throw new Error("Draft body is empty");
 	const db = getDb(context.env);
 	const sender = await mailboxSender(context);
@@ -160,13 +163,13 @@ export async function runEmailTool(context: AgentToolContext, name: EmailToolNam
 			: [anchor];
 		return { emails: rows.slice(0, 20).reverse().filter((row) => !isOthersDraft(row, context.user.id) && (row.status === "draft" || (row.status !== "spam" && row.status !== "trash") || row.id === anchor.id)).map((row) => ({ ...publicMessage(row), text: (row.textBody || htmlToReadableText(row.htmlBody)).slice(0, 5_000) })), truncated: rows.length > 20 };
 	}
-	if (name === "draft_email") return createDraft(context, { to: input.to as string, subject: input.subject as string, body: input.body as string });
+	if (name === "draft_email") return createDraft(context, { to: input.to as string, subject: input.subject as string, body: input.body as string | undefined, bodyHtml: input.bodyHtml as string | undefined });
 	if (name === "draft_reply") {
 		const source = await ownMessage(context, input.emailId as string);
 		if (source.direction !== "inbound" || source.status === "spam" || source.status === "trash") throw new Error("Cannot reply to this message");
 		const recipients = await getReplyRecipients(context, source, input.replyAll as boolean);
 		const subject = /^re\s*(\[\d+\])?\s*:/i.test(source.subject ?? "") ? source.subject! : `Re: ${source.subject ?? ""}`;
-		return createDraft(context, { ...recipients, subject, body: input.body as string, source });
+		return createDraft(context, { ...recipients, subject, body: input.body as string | undefined, bodyHtml: input.bodyHtml as string | undefined, source });
 	}
 	if (name === "edit_draft") {
 		const edit = input as unknown as AgentDraftEditInput;
@@ -182,8 +185,10 @@ export async function runEmailTool(context: AgentToolContext, name: EmailToolNam
 			const source = await ownMessage(context, item.sourceEmailId);
 			addAttachments.push((await listMessageAttachments(context.env, source.id)).find((file) => file.id === item.attachmentId)?.filename ?? item.attachmentId);
 		}
-		const { draftId: _draftId, expectedRevision: _revision, addAttachments: _add, removeAttachmentIds: _remove, ...fields } = edit;
-		const changes = { ...fields, ...(addAttachments.length ? { addAttachments } : {}), ...(removeAttachments.length ? { removeAttachments } : {}) };
+		const { draftId: _draftId, expectedRevision: _revision, addAttachments: _add, removeAttachmentIds: _remove, bodyHtml, ...fields } = edit;
+		// The proposal shows text, so a rewrite given as HTML is shown as its derived plain-text part.
+		const shown = bodyHtml === undefined ? fields : { ...fields, body: formatAgentDraftContent({ body: fields.body, bodyHtml })!.text };
+		const changes = { ...shown, ...(addAttachments.length ? { addAttachments } : {}), ...(removeAttachments.length ? { removeAttachments } : {}) };
 		return { action: name, status: "pending_approval", edit, changes, emails: [publicMessage(row)] };
 	}
 	if (name === "review_draft_send") {
