@@ -3,6 +3,9 @@ import { availableBookingSlots } from "@/lib/booking/availability";
 import { getEnv } from "@/lib/cloudflare";
 import { createBookedCalendarEvents } from "@/lib/booking/create";
 import { sendBookingConfirmation } from "@/lib/booking/confirmation";
+import { notifyBookingCreated } from "@/lib/booking/webhook";
+import { checkBookingAnswers } from "@/lib/booking/utils";
+import { isValidTimeZone } from "@/lib/time/utils";
 import { allowBookingAttempt } from "@/lib/auth/rate-limit";
 import { pickGuestLocale } from "@/lib/booking/confirmation-utils";
 import type { PublicBookingRouteContext, PublicBookingSubmission } from "./types";
@@ -28,11 +31,17 @@ export async function POST(request: Request, { params }: PublicBookingRouteConte
 	const guestEmails = parseBookingGuestEmails(body?.guestEmails, email);
 	const notes = typeof body?.notes === "string" ? body.notes.trim() : "";
 	if (!guestEmails || notes.length > 2000 || (body?.notes !== undefined && typeof body.notes !== "string")) return NextResponse.json({ error: "Check the guest emails and meeting notes." }, { status: 400 });
+	const checked = checkBookingAnswers(found.event.questions, body?.answers);
+	if ("error" in checked) return NextResponse.json({ error: checked.error }, { status: 400 });
+	const answers = checked.answered.map(({ question, answer }) => ({ question: question.label, answer }));
+	const guestTimeZone = typeof body?.timeZone === "string" && isValidTimeZone(body.timeZone) ? body.timeZone : null;
 	const slots = await availableBookingSlots(getEnv(), found.event, 60);
 	const slot = slots.find((item) => item.startsAt === body.startsAt);
 	if (!slot) return NextResponse.json({ error: "That time is no longer available." }, { status: 409 });
-	if (!(await createBookedCalendarEvents(getEnv(), found.event, name, email, slot.startsAt, slot.endsAt, guestEmails, notes))) return NextResponse.json({ error: "That time is no longer available." }, { status: 409 });
+	const calendarEventIds = await createBookedCalendarEvents(getEnv(), found.event, name, email, slot.startsAt, slot.endsAt, guestEmails, notes, answers);
+	if (!calendarEventIds) return NextResponse.json({ error: "That time is no longer available." }, { status: 409 });
 	const locale = pickGuestLocale(/(?:^|;\s*)mailflare-locale=([^;]+)/.exec(request.headers.get("cookie") ?? "")?.[1], request.headers.get("accept-language"));
 	await sendBookingConfirmation(getEnv(), { event: found.event, hostName: found.hostName, guestName: name, guestEmail: email, notes, startsAt: slot.startsAt, endsAt: slot.endsAt, locale, publicOrigin: new URL(request.url).origin });
+	await notifyBookingCreated(getEnv(), { event: found.event, guestName: name, guestEmail: email, guestEmails, notes, answers, guestTimeZone, startsAt: slot.startsAt, endsAt: slot.endsAt, calendarEventIds, publicOrigin: new URL(request.url).origin, source: "public_page" });
 	return NextResponse.json({ booked: true, startsAt: slot.startsAt, endsAt: slot.endsAt });
 }

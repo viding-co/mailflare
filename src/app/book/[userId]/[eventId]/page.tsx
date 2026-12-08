@@ -39,6 +39,7 @@ export default function PublicBookingEventPage() {
 	const [guestEmails, setGuestEmails] = useState("");
 	const [showGuests, setShowGuests] = useState(false);
 	const [notes, setNotes] = useState("");
+	const [answers, setAnswers] = useState<Record<string, string>>({});
 	const [loading, setLoading] = useState(true);
 	const [submitting, setSubmitting] = useState(false);
 	const [done, setDone] = useState(false);
@@ -98,7 +99,7 @@ export default function PublicBookingEventPage() {
 		setSubmitting(true);
 		setError("");
 		try {
-			await submitPublicBooking(endpoint, selectedSlot.startsAt, name, email, guestEmails, notes);
+			await submitPublicBooking(endpoint, selectedSlot.startsAt, name, email, guestEmails, notes, answers, timeZone);
 			setDone(true);
 		} catch (cause) {
 			setError(cause instanceof Error ? cause.message : t("public.bookFailed"));
@@ -141,6 +142,7 @@ export default function PublicBookingEventPage() {
 							<label className="block text-sm font-medium text-neutral-700">{t("public.email")} <span aria-hidden="true">*</span><Input required type="email" value={email} onChange={(input) => setEmail(input.target.value)} maxLength={254} autoComplete="email" className="mt-2" /></label>
 							{showGuests ? <label className="block text-sm font-medium text-neutral-700">{t("public.guestEmails")} <span className="font-normal text-neutral-500">{t("public.commaSeparated")}</span><Input type="text" value={guestEmails} onChange={(input) => setGuestEmails(input.target.value)} placeholder="guest@example.com" className="mt-2" /></label> : <Button type="button" variant="outline" onClick={() => setShowGuests(true)} className="rounded-full text-blue-700">{t("public.addGuests")}</Button>}
 							<label className="block text-sm font-medium text-neutral-700">{t("public.notes")}<Textarea value={notes} onChange={(input) => setNotes(input.target.value)} maxLength={2000} rows={4} className="mt-2 resize-y" /></label>
+							{(event.questions ?? []).map((question) => <label key={question.id} className="block text-sm font-medium text-neutral-700">{question.label}{question.required ? <span aria-hidden="true"> *</span> : null}{question.type === "long_text" ? <Textarea required={question.required} aria-required={question.required} value={answers[question.id] ?? ""} onChange={(input) => setAnswers({ ...answers, [question.id]: input.target.value })} maxLength={5000} rows={3} className="mt-2 resize-y" /> : <Input required={question.required} aria-required={question.required} type={question.type === "phone" ? "tel" : "text"} autoComplete={question.type === "phone" ? "tel" : undefined} value={answers[question.id] ?? ""} onChange={(input) => setAnswers({ ...answers, [question.id]: input.target.value })} maxLength={question.type === "phone" ? 32 : 500} className="mt-2" />}</label>)}
 							{error && <p role="alert" className="text-sm text-red-600">{error}</p>}
 							<Button type="submit" disabled={submitting || !name.trim() || !email.trim()} className="h-11 rounded-full bg-blue-600 px-7 text-sm font-medium hover:bg-blue-700">{submitting ? t("public.booking") : t("public.schedule")}</Button>
 						</form> : <>

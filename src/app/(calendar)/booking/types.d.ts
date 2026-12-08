@@ -1,4 +1,4 @@
-import type { BookingTimeRange } from "@/lib/booking/types";
+import type { BookingQuestion, BookingTimeRange } from "@/lib/booking/types";
 
 export type BookingEvent = {
 	id: string;
@@ -14,6 +14,8 @@ export type BookingEvent = {
 	startTime: string;
 	endTime: string;
 	timeRanges: string;
+	/** JSON of the event's questions; templates have none. */
+	questions?: string;
 	timeZone: string;
 	enabled: boolean;
 	/** The event's own guest confirmation; empty uses the built-in text. */
@@ -34,6 +36,7 @@ export type BookingForm = {
 	startTime: string;
 	endTime: string;
 	timeRanges: BookingTimeRange[];
+	questions: BookingQuestion[];
 	timeZone: string;
 	enabled: boolean;
 	confirmationSubject: string;
@@ -46,4 +49,4 @@ export type BookingHostAvatarProps = { host: BookingHost; currentUserId: string;
 
 export type BookingHostMatch = { host: BookingHost | null; error: string };
 
-export type BookingEditorSection = "event" | "duration" | "location" | "availability" | "host" | "confirmation" | null;
+export type BookingEditorSection = "event" | "duration" | "location" | "availability" | "host" | "questions" | "confirmation" | null;

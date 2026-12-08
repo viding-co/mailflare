@@ -610,6 +610,13 @@
       "statements": [
         "CREATE TABLE \"backup_restore_state\" (\n\t\"id\" text PRIMARY KEY NOT NULL,\n\t\"status\" text NOT NULL,\n\t\"safety_backup_key\" text\n);"
       ]
+    },
+    {
+      "name": "0035_webhook_auth_token.sql",
+      "statements": [
+        "ALTER TABLE \"webhooks\" ADD COLUMN \"auth_token\" text;",
+        "ALTER TABLE \"booking_events\" ADD COLUMN \"questions\" text DEFAULT '[]' NOT NULL;"
+      ]
     }
   ]
 }

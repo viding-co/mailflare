@@ -42,6 +42,7 @@ export default function WebhooksPage() {
 	const [url, setUrl] = useState("");
 	const [description, setDescription] = useState("");
 	const [maxAttempts, setMaxAttempts] = useState(5);
+	const [authToken, setAuthToken] = useState("");
 	const [events, setEvents] = useState<WebhookEvent[]>(WEBHOOK_EVENTS.map((e) => e.value));
 	const [secret, setSecret] = useState<string | null>(null);
 	const [confirming, setConfirming] = useState(false);
@@ -54,12 +55,13 @@ export default function WebhooksPage() {
 	const invalidate = () => qc.invalidateQueries({ queryKey: ["webhooks"] });
 
 	const create = useMutation({
-		mutationFn: (stepUpToken?: string) => createWebhook({ url, description: description || undefined, events, maxAttempts, ...(stepUpToken ? { stepUpToken } : {}) }),
+		mutationFn: (stepUpToken?: string) => createWebhook({ url, description: description || undefined, events, maxAttempts, ...(authToken.trim() ? { authToken: authToken.trim() } : {}), ...(stepUpToken ? { stepUpToken } : {}) }),
 		onSuccess: (result) => {
 			setConfirming(false);
 			setSecret(result.secret);
 			setUrl("");
 			setDescription("");
+			setAuthToken("");
 			setError(null);
 			setDialogOpen(false);
 			invalidate();
@@ -181,6 +183,7 @@ export default function WebhooksPage() {
 												{event}
 											</Badge>
 										))}
+										{hook.hasAuthToken && <Badge variant="outline">{t("webhooks.bearerBadge")}</Badge>}
 									</div>
 								</div>
 								<div className="flex items-center gap-2 rounded-full">
@@ -329,6 +332,19 @@ export default function WebhooksPage() {
 									/>
 								</label>
 							))}
+						</div>
+						<div className="space-y-2">
+							<Label htmlFor="hook-auth-token">{t("webhooks.authTokenLabel")}</Label>
+							<Input
+								id="hook-auth-token"
+								type="password"
+								autoComplete="off"
+								maxLength={500}
+								value={authToken}
+								placeholder={t("webhooks.optional")}
+								onChange={(e) => setAuthToken(e.target.value)}
+							/>
+							<p className="text-xs text-fg-muted">{t("webhooks.authTokenHint")}</p>
 						</div>
 						<div className="space-y-2">
 							<Label htmlFor="hook-attempts">{t("webhooks.stat.maxAttempts")}</Label>

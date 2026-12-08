@@ -4,6 +4,9 @@ import { calendarEvents } from "@/db/schema";
 import { newId } from "@/lib/ids";
 import type { BookingEventRecord } from "./types";
 
+/** One answered question as a line of the meeting description. */
+export type BookingAnswerLine = { question: string; answer: string };
+
 const COLUMNS = [
 	"id", "user_id", "mailbox_id", "title", "description", "location", "attendees", "color", "repeat", "repeat_days",
 	"excluded_occurrences", "time_zone", "starts_at", "ends_at", "created_at", "updated_at",
@@ -12,12 +15,12 @@ const COLUMNS = [
 /**
  * Inserts one calendar event per host, but only when none of the hosts is busy, in a single statement so two
  * guests cannot take the same slot. Unanswered invitations (response_status needs-action) do not block, matching
- * availableBookingSlots, so every offered slot can be booked. Returns whether every host was booked.
+ * availableBookingSlots, so every offered slot can be booked. Returns the new calendar event ids, or null when a host was busy.
  *
  * Success is read back by the new ids, not from the driver's change count: D1 also counts the rows the
  * calendar_events triggers write (dav_changes), and other dialects report it in other shapes.
  */
-export async function createBookedCalendarEvents(env: CloudflareEnv, event: BookingEventRecord, guestName: string, guestEmail: string, startsAt: string, endsAt: string, guestEmails: string[] = [], notes = ""): Promise<boolean> {
+export async function createBookedCalendarEvents(env: CloudflareEnv, event: BookingEventRecord, guestName: string, guestEmail: string, startsAt: string, endsAt: string, guestEmails: string[] = [], notes = "", answers: BookingAnswerLine[] = []): Promise<string[] | null> {
 	const hostIds = event.hostIds;
 	const startSeconds = Math.floor(new Date(startsAt).getTime() / 1000);
 	const endSeconds = Math.floor(new Date(endsAt).getTime() / 1000);
@@ -26,7 +29,7 @@ export async function createBookedCalendarEvents(env: CloudflareEnv, event: Book
 	const requested = sql.join(hostIds.map((id, index) => sql`select ${id} as host_id, ${eventIds[index]} as event_id`), sql` union all `);
 	const hostList = sql.join(hostIds.map((id) => sql`${id}`), sql`, `);
 	const columns = sql.join(COLUMNS.map((name) => sql.identifier(name)), sql`, `);
-	const description = [`Booked by ${guestName} (${guestEmail})`, notes].filter(Boolean).join("\n\n");
+	const description = [`Booked by ${guestName} (${guestEmail})`, answers.map(({ question, answer }) => `${question}: ${answer}`).join("\n"), notes].filter(Boolean).join("\n\n");
 	const db = getDb(env);
 	await db.run(sql`insert into ${calendarEvents} (${columns})
 		select requested_hosts.event_id, requested_hosts.host_id, null, ${`${event.name} with ${guestName}`}, ${description}, ${event.location},
@@ -36,5 +39,5 @@ export async function createBookedCalendarEvents(env: CloudflareEnv, event: Book
 			and (busy.${sql.identifier("response_status")} is null or busy.${sql.identifier("response_status")} <> 'needs-action')
 			and busy.${sql.identifier("starts_at")} < ${endSeconds} and busy.${sql.identifier("ends_at")} > ${startSeconds}) = 0`);
 	const inserted = await db.select({ id: calendarEvents.id }).from(calendarEvents).where(inArray(calendarEvents.id, eventIds));
-	return inserted.length === hostIds.length;
+	return inserted.length === hostIds.length ? eventIds : null;
 }

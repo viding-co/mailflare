@@ -56,8 +56,8 @@ export function bookingTimeZones(eventTimeZone: string, selectedTimeZone: string
 	return [...new Set([selectedTimeZone, eventTimeZone, "UTC", ...supported])].sort((a, b) => a.localeCompare(b));
 }
 
-export async function submitPublicBooking(endpoint: string, startsAt: string, name: string, email: string, guestEmails: string, notes: string): Promise<void> {
-	const response = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ startsAt, name, email, guestEmails, notes }) });
+export async function submitPublicBooking(endpoint: string, startsAt: string, name: string, email: string, guestEmails: string, notes: string, answers: Record<string, string>, timeZone: string): Promise<void> {
+	const response = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ startsAt, name, email, guestEmails, notes, answers, timeZone }) });
 	const data = await response.json() as { error?: string };
 	if (!response.ok) throw new Error(data.error ?? defaultTranslator("public.bookFailedShort"));
 }

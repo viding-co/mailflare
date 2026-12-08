@@ -1,4 +1,4 @@
-export type WebhookEvent = "message.inbound" | "message.outbound" | "message.failed";
+export type WebhookEvent = "message.inbound" | "message.outbound" | "message.failed" | "booking.created";
 
 export type WebhookDeliveryStats = {
 	total: number;
@@ -15,6 +15,7 @@ export type Webhook = {
 	events: WebhookEvent[];
 	enabled: boolean;
 	maxAttempts: number;
+	hasAuthToken: boolean;
 	createdAt: string | number;
 	stats: WebhookDeliveryStats;
 };
@@ -39,6 +40,8 @@ export type CreateWebhookInput = {
 	description?: string;
 	events: WebhookEvent[];
 	maxAttempts: number;
+	/** Optional bearer token the endpoint expects in the Authorization header. */
+	authToken?: string;
 	/** Step-up grant, sent when the server asks to confirm the webhook. */
 	stepUpToken?: string;
 };
@@ -51,4 +54,5 @@ export type UpdateWebhookInput = {
 	enabled?: boolean;
 	maxAttempts?: number;
 	rotateSecret?: true;
+	authToken?: string | null;
 };

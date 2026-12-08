@@ -26,6 +26,7 @@ export async function GET(request: Request, { params }: WebhookRouteParams) {
 			events: parseWebhookEvents(hook.events),
 			enabled: hook.enabled,
 			maxAttempts: hook.maxAttempts,
+			hasAuthToken: !!hook.authToken,
 			createdAt: hook.createdAt,
 		},
 	});
@@ -58,6 +59,7 @@ export async function PATCH(request: Request, { params }: WebhookRouteParams) {
 	if (parsed.data.events !== undefined) updates.events = JSON.stringify(parsed.data.events);
 	if (parsed.data.enabled !== undefined) updates.enabled = parsed.data.enabled;
 	if (parsed.data.maxAttempts !== undefined) updates.maxAttempts = parsed.data.maxAttempts;
+	if (parsed.data.authToken !== undefined) updates.authToken = parsed.data.authToken;
 	const secret = parsed.data.rotateSecret ? newId("whsec") : null;
 	if (secret) updates.secret = secret;
 

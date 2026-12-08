@@ -46,13 +46,13 @@ async function fixture(t, responseStatus) {
 
 test("an unanswered invitation does not block a booking, matching the slot list", async (t) => {
 	const env = await fixture(t, "needs-action");
-	assert.equal(await createBookedCalendarEvents(env, bookingEvent, "Guest", "guest@example.net", START, END), true);
+	assert.equal((await createBookedCalendarEvents(env, bookingEvent, "Guest", "guest@example.net", START, END))?.length, 1);
 });
 
 test("an accepted or own event still blocks the slot", async (t) => {
 	for (const status of [null, "accepted"]) {
 		const env = await fixture(t, status);
-		assert.equal(await createBookedCalendarEvents(env, bookingEvent, "Guest", "guest@example.net", START, END), false, String(status));
+		assert.equal(await createBookedCalendarEvents(env, bookingEvent, "Guest", "guest@example.net", START, END), null, String(status));
 	}
 });
 
@@ -74,6 +74,6 @@ test("a booking succeeds when the driver also counts rows written by triggers, a
 			return wrap(prepare(query));
 		},
 	});
-	assert.equal(await createBookedCalendarEvents({ DB: d1 }, bookingEvent, "Guest", "guest@example.net", START, END), true);
+	assert.equal((await createBookedCalendarEvents({ DB: d1 }, bookingEvent, "Guest", "guest@example.net", START, END))?.length, 1);
 	assert.equal(DB.db.prepare("SELECT count(*) AS n FROM calendar_events WHERE title = 'Intro with Guest'").get().n, 1);
 });

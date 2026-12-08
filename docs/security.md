@@ -31,6 +31,10 @@ The SMTP listener never trusts authentication or `Received` headers written by t
 
 ## Webhooks
 
+- Webhooks are per account. Each user adds their own under **Settings → Webhooks**; an account only receives its own events and sees only its own webhooks.
+- Events: `message.inbound`, `message.outbound` and `message.failed` for mailboxes the account owns, and `booking.created` for the account's own booking events (not co-hosted ones).
+- `booking.created` data (Calendly-style names): `name`, `email`, `start_time`, `end_time` (ISO), `timezone` (the guest's, else the event's), `invitee` (`name`, `email`, `timezone`), `guests` (extra emails), `questions_and_answers` (`{ question, answer }` for each answered booking question in order, then `Notes` when given), `event_type` (`id`, `name`, `slug`, `url`, `duration_minutes`, `location`, `timezone`), `owner` (`id`, `email`, `name`), `hosts` (`id`, `name`), `calendar_event_ids`, `cancel_url` and `reschedule_url` (always `null`), `source` (`public_page` or `mcp`). It is sent after a guest books on the public page or through the `book_booking_slot` MCP tool; failed bookings send nothing.
+- Each delivery is signed in `X-Email-Platform-Signature` (HMAC-SHA256 of the body). An optional **Authorization token** also sends `Authorization: Bearer <token>`, for endpoints that require one, such as an OpenClaw gateway (`hooks.token`). The token is stored as plain text and never returned by the API (only `hasAuthToken`), so protect backups. Setting or clearing it does not ask for confirmation.
 - URLs must be `https://` on a public host. Redirects are not followed. Old hooks are checked again at delivery.
 - Spam and Trash mail does not trigger `message.inbound`.
 - A webhook copies mail content out. Creating one, changing its URL, adding events or re-enabling it asks you to confirm your identity. Disabling it or rotating its secret does not.
