@@ -15,6 +15,7 @@ import type { EmailToolName } from "@/lib/agent/types";
 import type { McpPrincipal } from "./types";
 import { registerAdminMcpTools } from "./admin-tools";
 import { CALENDAR_TOOL_NAMES, calendarToolDescriptions, calendarToolSchemas, calendarToolScope, runCalendarTool } from "@/lib/calendar/tools";
+import { BOOKING_TOOL_NAMES, bookingToolDescriptions, bookingToolSchemas, bookingToolScope, runBookingTool } from "@/lib/booking/mcp-tools";
 
 const scopeByTool: Record<EmailToolName, string> = {
 	list_emails: "mcp:read", get_email: "mcp:read", get_thread: "mcp:read", search_emails: "mcp:read",
@@ -47,6 +48,14 @@ export function createMailflareMcpHandler(env: CloudflareEnv, principal: McpPrin
 				audit(principal, name);
 				try { return output(untrusted(await runCalendarTool({ env, user: principal.user }, name, args))); }
 				catch (error) { return output({ error: error instanceof Error ? error.message : "Calendar tool failed" }, true); }
+			});
+		}
+		if (principal.user.calendarEnabled) for (const name of BOOKING_TOOL_NAMES) {
+			server.registerTool(name, { description: bookingToolDescriptions[name], inputSchema: bookingToolSchemas[name], annotations: { readOnlyHint: bookingToolScope(name) === "mcp:calendar-read", destructiveHint: name === "update_booking_event" || name === "delete_booking_event", openWorldHint: name === "book_booking_slot" } }, async (args) => {
+				if (!principal.scopes.includes(bookingToolScope(name))) return output({ error: "Permission denied" }, true);
+				audit(principal, name);
+				try { return output(await runBookingTool({ env, user: principal.user, origin: env.APP_URL || baseUrl }, name, args)); }
+				catch (error) { return output({ error: error instanceof Error ? error.message : "Booking tool failed" }, true); }
 			});
 		}
 		server.registerTool("list_mailboxes", { description: "List mailboxes allowed for this key", inputSchema: z.object({}) }, async () => {
