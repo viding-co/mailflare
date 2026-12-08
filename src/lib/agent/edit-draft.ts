@@ -10,7 +10,7 @@ import { getOutboundAttachmentMaxMb } from "@/lib/email/attachment-policy";
 import { deleteMessageAttachment, getAttachmentForUser, MAX_ATTACHMENT_COUNT, storeMessageAttachments } from "@/lib/email/attachments";
 import type { AttachmentContent } from "@/lib/email/attachment-types";
 import type { AgentDraftEditInput, AgentToolContext } from "./types";
-import { formatAgentDraftBody } from "./draft-format";
+import { formatAgentDraftContent } from "./draft-format";
 import { parseAgentScheduledAt } from "./schedule";
 
 function recipientHeader(value: string, label: string, required: boolean): string {
@@ -21,7 +21,7 @@ function recipientHeader(value: string, label: string, required: boolean): strin
 }
 
 export async function editAgentDraft(context: AgentToolContext, input: AgentDraftEditInput) {
-	if (![input.from, input.to, input.cc, input.bcc, input.subject, input.body, input.scheduledAt, input.addAttachments?.length, input.removeAttachmentIds?.length].some((value) => value !== undefined && value !== 0)) throw new Error("Provide at least one draft change");
+	if (![input.from, input.to, input.cc, input.bcc, input.subject, input.body, input.bodyHtml, input.scheduledAt, input.addAttachments?.length, input.removeAttachmentIds?.length].some((value) => value !== undefined && value !== 0)) throw new Error("Provide at least one draft change");
 	const db = getDb(context.env);
 	const access = await getMailboxAccessLevel(db, context.user, context.mailboxId);
 	if (!access?.canSendOnBehalf) throw new Error("You cannot edit drafts in this mailbox");
@@ -35,7 +35,7 @@ export async function editAgentDraft(context: AgentToolContext, input: AgentDraf
 	const toAddr = input.to === undefined ? draft.toAddr : recipientHeader(input.to, "To", true);
 	const ccAddr = input.cc === undefined ? draft.ccAddr : input.cc === null ? null : recipientHeader(input.cc, "Cc", false) || null;
 	const bccAddr = input.bcc === undefined ? draft.bccAddr : input.bcc === null ? null : recipientHeader(input.bcc, "Bcc", false) || null;
-	const formattedBody = input.body === undefined ? null : formatAgentDraftBody(input.body);
+	const formattedBody = formatAgentDraftContent(input);
 	const scheduledAt = input.scheduledAt === undefined ? undefined : parseAgentScheduledAt(input.scheduledAt);
 	const existing = await db.select().from(messageAttachments).where(eq(messageAttachments.messageId, draft.id));
 	const removeIds = new Set(input.removeAttachmentIds ?? []);
