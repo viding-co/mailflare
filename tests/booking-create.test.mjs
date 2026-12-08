@@ -55,3 +55,25 @@ test("an accepted or own event still blocks the slot", async (t) => {
 		assert.equal(await createBookedCalendarEvents(env, bookingEvent, "Guest", "guest@example.net", START, END), false, String(status));
 	}
 });
+
+test("a booking succeeds when the driver also counts rows written by triggers, as D1 does", async (t) => {
+	const { DB } = await fixture(t, "needs-action");
+	// D1's meta.changes includes the dav_changes row the calendar_events insert trigger writes.
+	const totalChanges = () => DB.db.prepare("SELECT total_changes() AS n").get().n;
+	const prepare = DB.prepare.bind(DB);
+	const d1 = Object.assign(Object.create(DB), {
+		prepare: (query) => {
+			const wrap = (statement) => Object.assign(Object.create(statement), {
+				bind: (...values) => wrap(statement.bind(...values)),
+				run: async () => {
+					const before = totalChanges();
+					const result = await statement.run();
+					return { ...result, meta: { ...result.meta, changes: totalChanges() - before } };
+				},
+			});
+			return wrap(prepare(query));
+		},
+	});
+	assert.equal(await createBookedCalendarEvents({ DB: d1 }, bookingEvent, "Guest", "guest@example.net", START, END), true);
+	assert.equal(DB.db.prepare("SELECT count(*) AS n FROM calendar_events WHERE title = 'Intro with Guest'").get().n, 1);
+});
