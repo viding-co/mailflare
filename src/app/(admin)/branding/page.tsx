@@ -9,13 +9,16 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { BRANDING_ICON_ACCEPT, saveBranding } from "./utils";
+import { FaviconField } from "./favicon-field";
+import { BRANDING_ICON_ACCEPT, saveBranding, type FaviconChange } from "./utils";
 
 export default function BrandingPage() {
 	const { t } = useLanguage();
 	const branding = useBranding();
 	const [appName, setAppName] = useState(branding.appName);
 	const [icon, setIcon] = useState<File | null>(null);
+	const [favicon, setFavicon] = useState<FaviconChange>(null);
+	const [faviconVersion, setFaviconVersion] = useState(0);
 	const [preview, setPreview] = useState<string | null>(null);
 	const [status, setStatus] = useState<string | null>(null);
 	const [saving, setSaving] = useState(false);
@@ -72,9 +75,14 @@ export default function BrandingPage() {
 		setSaving(true);
 		setStatus(null);
 		try {
-			await saveBranding(appName.trim(), icon);
+			await saveBranding(appName.trim(), icon, favicon);
 			await branding.refreshBranding();
 			setIcon(null);
+			setFavicon(null);
+			const version = Date.now();
+			setFaviconVersion(version);
+			// The browser keeps the old tab icon until its link changes.
+			for (const link of document.querySelectorAll<HTMLLinkElement>('link[rel="icon"]')) link.href = `/api/branding/favicon?v=${version}`;
 			// Drop the preview and the file input's value so the same file can be chosen again.
 			setPreviewUrl(null);
 			if (inputRef.current) inputRef.current.value = "";
@@ -111,6 +119,7 @@ export default function BrandingPage() {
 								<span className="text-sm text-neutral-600"><ImagePlus className="mb-1 h-5 w-5" />{t("branding.chooseImage")}<br /><span className="text-xs text-neutral-500">{t("branding.maxSize")}</span></span>
 							</button>
 						</div>
+						<FaviconField value={favicon} version={faviconVersion} appIconUrl={preview ?? branding.iconUrl} onChange={setFavicon} />
 						{status && <p role="status" className="text-sm text-neutral-600">{status}</p>}
 						<Button type="submit" disabled={saving || !appName.trim()}>{saving ? t("common.saving") : t("branding.save")}</Button>
 					</form>

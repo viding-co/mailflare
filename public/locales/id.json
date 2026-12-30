@@ -3190,5 +3190,9 @@
 	"announcements.pending.confirm": "Saya sudah membacanya",
 	"announcements.pending.failed": "Gagal menyimpan. Coba lagi.",
 	"announcements.pending.attachments.other": "{count} lampiran ada di email",
-	"announcements.emailConfirmNote": "Untuk mengonfirmasi bahwa Anda sudah membacanya, buka aplikasi web: {url}"
+	"announcements.emailConfirmNote": "Untuk mengonfirmasi bahwa Anda sudah membacanya, buka aplikasi web: {url}",
+	"branding.favicon": "Ikon tab browser (favicon)",
+	"branding.faviconHint": "PNG, JPEG, WebP, GIF, atau ICO, maksimal 2 MB. Gambar persegi paling pas. Tanpa ini, ikon aplikasi yang dipakai.",
+	"branding.faviconChoose": "Pilih gambar",
+	"branding.faviconReset": "Pakai ikon aplikasi"
 }

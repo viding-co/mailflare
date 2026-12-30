@@ -3236,5 +3236,9 @@
 	"announcements.pending.failed": "Unable to save that. Try again.",
 	"announcements.pending.attachments.one": "{count} attachment is in the email",
 	"announcements.pending.attachments.other": "{count} attachments are in the email",
-	"announcements.emailConfirmNote": "To confirm that you have read this, open the web app: {url}"
+	"announcements.emailConfirmNote": "To confirm that you have read this, open the web app: {url}",
+	"branding.favicon": "Browser tab icon (favicon)",
+	"branding.faviconHint": "PNG, JPEG, WebP, GIF or ICO, at most 2 MB. A square image works best. Without one, the app icon is used.",
+	"branding.faviconChoose": "Choose image",
+	"branding.faviconReset": "Use the app icon"
 }

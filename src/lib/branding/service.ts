@@ -7,6 +7,8 @@ import { getLicenseEntitlements } from "@/lib/licenses/service";
 export const APP_SETTINGS_ID = "default";
 export const DEFAULT_APP_NAME = "Mailflare";
 export const BRANDING_ICON_KEY = "branding/app-icon";
+/** Only there when the browser tab has its own icon. */
+export const BRANDING_FAVICON_KEY = "branding/favicon";
 
 export async function getBranding(env: CloudflareEnv): Promise<Branding> {
 	const entitlements = await getLicenseEntitlements(env);
@@ -32,7 +34,7 @@ export async function getBranding(env: CloudflareEnv): Promise<Branding> {
 
 export async function updateBranding(
 	env: CloudflareEnv,
-	input: { appName: string; icon?: File | null },
+	input: { appName: string; icon?: File | null; favicon?: File | null; removeFavicon?: boolean },
 ): Promise<Branding> {
 	if (!(await getLicenseEntitlements(env)).canCustomizeBranding) {
 		throw new Error("A Pro or Team license is required to customize branding");
@@ -43,6 +45,13 @@ export async function updateBranding(
 		await env.BUCKET.put(iconKey, await input.icon.arrayBuffer(), {
 			httpMetadata: { contentType: input.icon.type },
 		});
+	}
+	if (input.favicon) {
+		await env.BUCKET.put(BRANDING_FAVICON_KEY, await input.favicon.arrayBuffer(), {
+			httpMetadata: { contentType: input.favicon.type },
+		});
+	} else if (input.removeFavicon) {
+		await env.BUCKET.delete(BRANDING_FAVICON_KEY);
 	}
 
 	await getDb(env)
