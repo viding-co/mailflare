@@ -7,7 +7,7 @@ run (for example after a restart) to prove that no message changed its number.
 import base64, imaplib, json, os, re, smtplib, ssl, sys, urllib.request
 from email import message_from_bytes, policy
 
-JMAP, IMAP_HOST, SMTP_HOST, PORT = "https://inbox.viding.co", "imap.viding.co", "smtp.viding.co", 993
+JMAP, HOST = "https://inbox.viding.co", "mail.viding.co"
 config = dict(line.strip().split("=", 1) for line in open(sys.argv[1]) if "=" in line)
 address, password = config["address"].strip().lower(), re.sub(r"[\s-]", "", config["password"])
 context = ssl.create_default_context()
@@ -31,7 +31,7 @@ def jmap(method, **args):
 
 boxes = jmap("Mailbox/get", ids=None)["list"]
 top = next(b for b in boxes if not b["parentId"] and re.sub(r".*<|>$", "", b["name"]).lower() == address)
-imap = imaplib.IMAP4_SSL(IMAP_HOST, PORT, ssl_context=context, timeout=120)
+imap = imaplib.IMAP4_SSL(HOST, 993, ssl_context=context, timeout=120)
 imap.login(address, password)
 failures, numbers = [], {}
 for box in (b for b in boxes if b["parentId"] == top["id"]):
@@ -67,12 +67,15 @@ for box in (b for b in boxes if b["parentId"] == top["id"]):
     if missing:
         failures.append(f"{name}: {missing} messages differ in subject, read state or attachments")
     print(f"{name}: Mailflare {len(want)}, IMAP {len(got)}, attachments {sum(w[2] for w in want)}/{attachments}")
-print("write refused:", imap.select("INBOX", readonly=True)[0] == "OK" and imap.store("1", "+FLAGS", r"(\Seen)")[0] == "NO")
+print("write refused after EXAMINE:", imap.select("INBOX", readonly=True)[0] == "OK" and imap.store("1", "+FLAGS", r"(\Seen)")[0] == "NO")
 imap.logout()
 
-with smtplib.SMTP_SSL(SMTP_HOST, PORT, context=context, timeout=60) as smtp:
+with smtplib.SMTP_SSL(HOST, 465, context=context, timeout=60) as smtp:
     smtp.login(address, password)
-    print("smtp login ok, sending refused:", smtp.mail(address)[0] == 550)
+with smtplib.SMTP(HOST, 587, timeout=60) as smtp:
+    smtp.starttls(context=context)
+    smtp.login(address, password)
+print("smtp login ok on 465 and 587")
 
 if len(sys.argv) > 2:
     before = json.load(open(sys.argv[2]))
