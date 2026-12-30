@@ -49,10 +49,12 @@ export default function AnnouncementsPage() {
 						<Button key={item.id} type="button" variant="ghost" className="h-auto w-full flex-col items-start gap-1 whitespace-normal rounded-lg bg-surface p-5 text-left hover:bg-surface-muted" onClick={() => setOpenId(item.id)}>
 							<span className="max-w-full break-words text-fg">{item.subject}</span>
 							<span className="text-fg-muted">{item.senderName} · {announcementStatusText(item, t)}</span>
-							<span className="text-xs text-fg-muted">
-								{t("announcements.readCount", { read: item.readCount, total: item.recipientCount })}
-								{item.requireAck && ` · ${t("announcements.confirmedCount", { confirmed: item.acknowledgedCount, total: item.recipientCount })}`}
-							</span>
+							{item.status !== "scheduled" && (
+								<span className="text-xs text-fg-muted">
+									{t("announcements.readCount", { read: item.readCount, total: item.recipientCount })}
+									{item.requireAck && ` · ${t("announcements.confirmedCount", { confirmed: item.acknowledgedCount, total: item.recipientCount })}`}
+								</span>
+							)}
 						</Button>
 					))}
 				</List>
