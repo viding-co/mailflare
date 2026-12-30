@@ -1,3 +1,4 @@
+import { runDueAnnouncements } from "@/lib/announcements/service";
 import { runAccountRetention } from "@/lib/accounts/deletion";
 import { runAgentMaintenance } from "@/lib/agent/maintenance";
 import { purgeExpiredAuthRows } from "@/lib/auth/purge";
@@ -31,6 +32,7 @@ export function frequentJobs(env: CloudflareEnv, now: Date): ScheduledJob[] {
 		{ name: "Agent maintenance", run: () => runAgentMaintenance(env) },
 		{ name: "Trash retention", run: () => runTrashRetention(env, now) },
 		{ name: "Scheduled domain removals", run: () => runDomainDeletions(env, now) },
+		{ name: "Announcements", run: () => runDueAnnouncements(env, now) },
 		{ name: "Follow-up reminders", run: () => runFollowUpReminders(env, now) },
 		{ name: "Calendar reminders", run: () => runCalendarReminders(env, now) },
 		// Its daily row budget assumes one run per five minutes.

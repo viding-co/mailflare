@@ -575,6 +575,18 @@
         "ALTER TABLE `webhooks` ADD `auth_token` text;",
         "ALTER TABLE `booking_events` ADD `questions` longtext NOT NULL DEFAULT ('[]');"
       ]
+    },
+    {
+      "name": "0036_announcements.sql",
+      "statements": [
+        "CREATE TABLE `announcements` (\n\t`id` varchar(191) NOT NULL,\n\t`user_id` varchar(191) NOT NULL,\n\t`subject` longtext NOT NULL,\n\t`body` longtext NOT NULL,\n\t`require_ack` boolean NOT NULL DEFAULT false,\n\t`attachment_count` bigint NOT NULL DEFAULT 0,\n\t`status` varchar(191) NOT NULL,\n\t`scheduled_at` bigint,\n\t`started_at` bigint,\n\t`sent_at` bigint,\n\t`created_at` bigint NOT NULL,\n\tCONSTRAINT `announcements_id` PRIMARY KEY(`id`)\n);",
+        "CREATE TABLE `announcement_recipients` (\n\t`id` varchar(191) NOT NULL,\n\t`announcement_id` varchar(191) NOT NULL,\n\t`user_id` varchar(191) NOT NULL,\n\t`message_id` longtext,\n\t`delivered_at` bigint,\n\t`acknowledged_at` bigint,\n\tCONSTRAINT `announcement_recipients_id` PRIMARY KEY(`id`),\n\tCONSTRAINT `announcement_recipients_unique_idx` UNIQUE(`announcement_id`,`user_id`)\n);",
+        "ALTER TABLE `announcement_recipients` ADD CONSTRAINT `announcement_recipients_announcement_id_announcements_id_fk` FOREIGN KEY (`announcement_id`) REFERENCES `announcements`(`id`) ON DELETE cascade ON UPDATE no action;",
+        "ALTER TABLE `announcement_recipients` ADD CONSTRAINT `announcement_recipients_user_id_users_id_fk` FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON DELETE cascade ON UPDATE no action;",
+        "ALTER TABLE `announcements` ADD CONSTRAINT `announcements_user_id_users_id_fk` FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON DELETE cascade ON UPDATE no action;",
+        "CREATE INDEX `announcement_recipients_user_idx` ON `announcement_recipients` (`user_id`,`acknowledged_at`);",
+        "CREATE INDEX `announcements_status_idx` ON `announcements` (`status`,`scheduled_at`);"
+      ]
     }
   ]
 }
