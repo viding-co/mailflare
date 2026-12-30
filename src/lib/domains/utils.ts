@@ -36,12 +36,22 @@ export function isZoneApex(hostname: string, zoneName: string): boolean {
 	return hostname === zoneName;
 }
 
+export type DomainListUser = {
+	id: string;
+	role: string;
+	canManageMailboxes: boolean;
+	canManageUsers: boolean;
+	createdByUserId: string | null;
+};
+
 /**
- * Owners whose domains a user sees. A mailbox manager sees the creator's domains,
- * but domains they added themselves are recorded under their own id, so both count.
+ * Owners whose domains a user sees and may create addresses on. Admins who manage mailboxes or
+ * accounts see the creator's domains, but domains they added themselves are recorded under their
+ * own id, so both count.
  */
-export function domainListOwnerIds(user: { id: string; canManageMailboxes: boolean; createdByUserId: string | null }): string[] {
-	return user.canManageMailboxes && user.createdByUserId && user.createdByUserId !== user.id
+export function domainListOwnerIds(user: DomainListUser): string[] {
+	const sharesCreatorDomains = user.canManageMailboxes || (user.role === "admin" && user.canManageUsers);
+	return sharesCreatorDomains && user.createdByUserId && user.createdByUserId !== user.id
 		? [user.id, user.createdByUserId]
 		: [user.id];
 }
