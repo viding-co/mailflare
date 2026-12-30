@@ -37,6 +37,14 @@ test("an account without mailbox management sees only its own domains", () => {
 	);
 });
 
+test("an admin who only manages accounts sees the creator's domains, or could not create any", () => {
+	const user = { id: "usr_admin", role: "admin", canManageMailboxes: false, canManageUsers: true, createdByUserId: "usr_creator" };
+	assert.deepEqual(domainListOwnerIds(user), ["usr_admin", "usr_creator"]);
+	// The permission may still be set after a demotion to a plain user.
+	assert.deepEqual(domainListOwnerIds({ ...user, role: "user" }), ["usr_admin"]);
+	assert.deepEqual(domainListOwnerIds({ ...user, canManageUsers: false }), ["usr_admin"]);
+});
+
 test("an account nobody created sees only its own domains", () => {
 	assert.deepEqual(domainListOwnerIds({ id: "usr_admin", canManageMailboxes: true, createdByUserId: null }), ["usr_admin"]);
 });

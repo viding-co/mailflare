@@ -8,26 +8,21 @@ import { ensureBookingUsername } from "@/lib/booking/username";
 import { rollbackEmailRoutingRuleChanges } from "@/lib/cloudflare-api";
 import type { CfEmailRoutingRuleChange } from "@/lib/cloudflare-api.types";
 import { normalizeRecipientLocalPart } from "@/lib/email/recipient-address";
+import { domainListOwnerIds, type DomainListUser } from "@/lib/domains/utils";
 import { newId } from "@/lib/ids";
 import { isReportAddressReserved } from "@/lib/deliverability/report-address";
 import { getAccountSeatError } from "@/lib/licenses/seats";
 import { ensureMailboxDomainRouting } from "@/lib/mailboxes/domain-addresses";
 import type { CreateUserAccountInput } from "./types";
-import { accountListItemFromUser, domainOwnerIdsForAdmin, getDomainForAdmin } from "./utils";
-
-type AccountAdminActor = {
-	id: string;
-	canManageMailboxes: boolean;
-	createdByUserId: string | null;
-};
+import { accountListItemFromUser, getDomainForAdmin } from "./utils";
 
 /** Shared by dashboard and admin API/MCP account creation. */
-export async function createAccountResponse(env: CloudflareEnv, actor: AccountAdminActor, input: CreateUserAccountInput) {
+export async function createAccountResponse(env: CloudflareEnv, actor: DomainListUser, input: CreateUserAccountInput) {
 	const seatError = await getAccountSeatError(env);
 	if (seatError) return NextResponse.json({ error: seatError }, { status: 403 });
 	const db = getDb(env);
 	const adminUserId = actor.id;
-	const domainOwnerIds = domainOwnerIdsForAdmin(actor);
+	const domainOwnerIds = domainListOwnerIds(actor);
 	const primaryDomain = await getDomainForAdmin(db, actor, input.domainId);
 	if (!primaryDomain) return NextResponse.json({ error: "Domain not found" }, { status: 404 });
 	const username = input.username.toLowerCase().trim();
