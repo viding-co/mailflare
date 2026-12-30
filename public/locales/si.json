@@ -3170,5 +3170,9 @@
 	"mcp.settings.edit": "සංස්කරණය",
 	"mcp.settings.editTitle": "{name} සංස්කරණය",
 	"mcp.settings.saveChanges": "වෙනස්කම් සුරකින්න",
-	"mcp.settings.keepSecret": "සුරැකි ටෝකනය තබා ගැනීමට හිස්ව තබන්න."
+	"mcp.settings.keepSecret": "සුරැකි ටෝකනය තබා ගැනීමට හිස්ව තබන්න.",
+	"profileSetup.title": "ඔබේ පැතිකඩ සම්පූර්ණ කරන්න",
+	"profileSetup.description": "ඉදිරියට යාමට ඔබේ සැබෑ නම සහ පැතිකඩ පින්තූරයක් එක් කරන්න.",
+	"profileSetup.addPhoto": "ඉදිරියට යාමට පැතිකඩ පින්තූරයක් එක් කරන්න.",
+	"profileSetup.changeName": "පරිශීලක නාමය වෙනුවට ඔබේ නම ඇතුළත් කරන්න."
 }

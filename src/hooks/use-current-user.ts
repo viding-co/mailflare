@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { AUTH_SESSION_CHANGED_EVENT, authFetch } from "@/lib/auth/client";
+import type { ProfileField } from "@/lib/profile/setup";
 
 export type CurrentUser = {
 	id: string;
@@ -24,7 +25,7 @@ export type SessionInfo = {
 	isSetup?: boolean;
 	managesDns?: boolean;
 	platform?: import("@/lib/domains/platform-types").DomainPlatform;
-	user?: (CurrentUser & { timeZone?: string | null }) | null;
+	user?: (CurrentUser & { timeZone?: string | null; resetEmail: string | null; missingProfile: ProfileField[] }) | null;
 };
 
 const SESSION_INFO_MAX_AGE_MS = 5 * 60 * 1000;

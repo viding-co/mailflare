@@ -3170,5 +3170,9 @@
 	"agent.action.add_note": "Notiz hinzufügen",
 	"agent.action.approve": "Genehmigen",
 	"agent.action.waiting": "Wartet auf dich",
-	"agent.action.finishUnsubscribe": "Seite des Absenders öffnen, um die Abmeldung abzuschließen"
+	"agent.action.finishUnsubscribe": "Seite des Absenders öffnen, um die Abmeldung abzuschließen",
+	"profileSetup.title": "Vervollständigen Sie Ihr Profil",
+	"profileSetup.description": "Fügen Sie Ihren echten Namen und ein Profilbild hinzu, um fortzufahren.",
+	"profileSetup.addPhoto": "Fügen Sie ein Profilbild hinzu, um fortzufahren.",
+	"profileSetup.changeName": "Geben Sie Ihren Namen statt Ihres Benutzernamens ein."
 }

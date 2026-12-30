@@ -3212,5 +3212,9 @@
 	"agent.action.add_note": "Dodaj notatkę",
 	"agent.action.approve": "Zatwierdź",
 	"agent.action.waiting": "Czeka na Ciebie",
-	"agent.action.finishUnsubscribe": "Otwórz stronę nadawcy, aby dokończyć rezygnację z subskrypcji"
+	"agent.action.finishUnsubscribe": "Otwórz stronę nadawcy, aby dokończyć rezygnację z subskrypcji",
+	"profileSetup.title": "Uzupełnij swój profil",
+	"profileSetup.description": "Dodaj swoje prawdziwe imię i nazwisko oraz zdjęcie profilowe, aby kontynuować.",
+	"profileSetup.addPhoto": "Dodaj zdjęcie profilowe, aby kontynuować.",
+	"profileSetup.changeName": "Wpisz swoje imię i nazwisko zamiast nazwy użytkownika."
 }

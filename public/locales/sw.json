@@ -3170,5 +3170,9 @@
 	"mcp.settings.edit": "Hariri",
 	"mcp.settings.editTitle": "Hariri {name}",
 	"mcp.settings.saveChanges": "Hifadhi mabadiliko",
-	"mcp.settings.keepSecret": "Acha tupu ili kubaki na tokeni iliyohifadhiwa."
+	"mcp.settings.keepSecret": "Acha tupu ili kubaki na tokeni iliyohifadhiwa.",
+	"profileSetup.title": "Kamilisha wasifu wako",
+	"profileSetup.description": "Weka jina lako halisi na picha ya wasifu ili uendelee.",
+	"profileSetup.addPhoto": "Weka picha ya wasifu ili uendelee.",
+	"profileSetup.changeName": "Weka jina lako badala ya jina la mtumiaji."
 }

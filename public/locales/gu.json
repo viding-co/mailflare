@@ -3170,5 +3170,9 @@
 	"mcp.settings.edit": "ફેરફાર",
 	"mcp.settings.editTitle": "{name} માં ફેરફાર",
 	"mcp.settings.saveChanges": "ફેરફારો સાચવો",
-	"mcp.settings.keepSecret": "સાચવેલું ટોકન રાખવા ખાલી છોડો."
+	"mcp.settings.keepSecret": "સાચવેલું ટોકન રાખવા ખાલી છોડો.",
+	"profileSetup.title": "તમારી પ્રોફાઇલ પૂર્ણ કરો",
+	"profileSetup.description": "ચાલુ રાખવા માટે તમારું સાચું નામ અને પ્રોફાઇલ ફોટો ઉમેરો.",
+	"profileSetup.addPhoto": "ચાલુ રાખવા માટે પ્રોફાઇલ ફોટો ઉમેરો.",
+	"profileSetup.changeName": "વપરાશકર્તા નામને બદલે તમારું નામ દાખલ કરો."
 }

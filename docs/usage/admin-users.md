@@ -14,6 +14,8 @@ Add accounts, create mailboxes, share inboxes and add aliases. For administrator
 4. Select **Create account**.
 5. Send them the password privately.
 
+At sign-in, people whose name is still their username, or who have no profile picture, must add both before the web app opens. Mail apps and API keys keep working.
+
 ## Create a mailbox
 
 1. Open **Admin → Mailboxes → New mailbox**.

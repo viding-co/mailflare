@@ -3161,5 +3161,9 @@
 	"mcp.settings.edit": "Edit",
 	"mcp.settings.editTitle": "Edit {name}",
 	"mcp.settings.saveChanges": "Simpan perubahan",
-	"mcp.settings.keepSecret": "Biarkan kosong untuk mengekalkan token tersimpan."
+	"mcp.settings.keepSecret": "Biarkan kosong untuk mengekalkan token tersimpan.",
+	"profileSetup.title": "Lengkapkan profil anda",
+	"profileSetup.description": "Tambah nama sebenar dan gambar profil anda untuk meneruskan.",
+	"profileSetup.addPhoto": "Tambah gambar profil untuk meneruskan.",
+	"profileSetup.changeName": "Masukkan nama anda, bukan nama pengguna."
 }

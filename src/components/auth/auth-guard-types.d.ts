@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import type { SessionInfo } from "@/hooks/use-current-user";
 
 export type AuthGuardMode = "protected" | "public";
 
@@ -12,4 +13,9 @@ export type AuthGuardProps = {
 	requireFeature?: "calendar" | "drive";
 	/** Public page that stays usable while signed in (adding another account). */
 	allowAuthenticated?: boolean;
+};
+
+export type ProfileSetupProps = {
+	user: NonNullable<SessionInfo["user"]>;
+	onDone: () => void;
 };

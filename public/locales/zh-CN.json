@@ -3147,5 +3147,9 @@
 	"mcp.settings.edit": "编辑",
 	"mcp.settings.editTitle": "编辑 {name}",
 	"mcp.settings.saveChanges": "保存更改",
-	"mcp.settings.keepSecret": "留空则保留已保存的令牌。"
+	"mcp.settings.keepSecret": "留空则保留已保存的令牌。",
+	"profileSetup.title": "完善您的个人资料",
+	"profileSetup.description": "请添加真实姓名和头像以继续。",
+	"profileSetup.addPhoto": "请添加头像以继续。",
+	"profileSetup.changeName": "请输入您的姓名，而不是用户名。"
 }

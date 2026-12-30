@@ -3170,5 +3170,9 @@
 	"mcp.settings.edit": "Gyara",
 	"mcp.settings.editTitle": "Gyara {name}",
 	"mcp.settings.saveChanges": "Adana canje-canje",
-	"mcp.settings.keepSecret": "Bar shi fanko don riƙe token da aka adana."
+	"mcp.settings.keepSecret": "Bar shi fanko don riƙe token da aka adana.",
+	"profileSetup.title": "Cika bayanan ka",
+	"profileSetup.description": "Ƙara sunanka na gaskiya da hoton bayananka don ci gaba.",
+	"profileSetup.addPhoto": "Ƙara hoton bayananka don ci gaba.",
+	"profileSetup.changeName": "Shigar da sunanka maimakon sunan mai amfani."
 }

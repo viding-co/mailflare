@@ -3161,5 +3161,9 @@
 	"mcp.settings.edit": "แก้ไข",
 	"mcp.settings.editTitle": "แก้ไข {name}",
 	"mcp.settings.saveChanges": "บันทึกการเปลี่ยนแปลง",
-	"mcp.settings.keepSecret": "เว้นว่างเพื่อใช้โทเค็นที่บันทึกไว้"
+	"mcp.settings.keepSecret": "เว้นว่างเพื่อใช้โทเค็นที่บันทึกไว้",
+	"profileSetup.title": "กรอกโปรไฟล์ของคุณให้ครบ",
+	"profileSetup.description": "เพิ่มชื่อจริงและรูปโปรไฟล์เพื่อดำเนินการต่อ",
+	"profileSetup.addPhoto": "เพิ่มรูปโปรไฟล์เพื่อดำเนินการต่อ",
+	"profileSetup.changeName": "ป้อนชื่อของคุณ ไม่ใช่ชื่อผู้ใช้"
 }

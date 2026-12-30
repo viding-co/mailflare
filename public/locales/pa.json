@@ -3170,5 +3170,9 @@
 	"mcp.settings.edit": "ਸੋਧੋ",
 	"mcp.settings.editTitle": "{name} ਸੋਧੋ",
 	"mcp.settings.saveChanges": "ਬਦਲਾਅ ਸੰਭਾਲੋ",
-	"mcp.settings.keepSecret": "ਸੰਭਾਲਿਆ ਟੋਕਨ ਰੱਖਣ ਲਈ ਖਾਲੀ ਛੱਡੋ।"
+	"mcp.settings.keepSecret": "ਸੰਭਾਲਿਆ ਟੋਕਨ ਰੱਖਣ ਲਈ ਖਾਲੀ ਛੱਡੋ।",
+	"profileSetup.title": "ਆਪਣੀ ਪ੍ਰੋਫ਼ਾਈਲ ਪੂਰੀ ਕਰੋ",
+	"profileSetup.description": "ਜਾਰੀ ਰੱਖਣ ਲਈ ਆਪਣਾ ਅਸਲੀ ਨਾਮ ਅਤੇ ਪ੍ਰੋਫ਼ਾਈਲ ਫ਼ੋਟੋ ਸ਼ਾਮਲ ਕਰੋ।",
+	"profileSetup.addPhoto": "ਜਾਰੀ ਰੱਖਣ ਲਈ ਪ੍ਰੋਫ਼ਾਈਲ ਫ਼ੋਟੋ ਸ਼ਾਮਲ ਕਰੋ।",
+	"profileSetup.changeName": "ਵਰਤੋਂਕਾਰ ਨਾਮ ਦੀ ਬਜਾਏ ਆਪਣਾ ਨਾਮ ਦਰਜ ਕਰੋ।"
 }

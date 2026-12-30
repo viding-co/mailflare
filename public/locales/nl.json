@@ -3170,5 +3170,9 @@
 	"agent.action.add_note": "Notitie toevoegen",
 	"agent.action.approve": "Goedkeuren",
 	"agent.action.waiting": "Wacht op jou",
-	"agent.action.finishUnsubscribe": "Open de pagina van de afzender om het afmelden te voltooien"
+	"agent.action.finishUnsubscribe": "Open de pagina van de afzender om het afmelden te voltooien",
+	"profileSetup.title": "Vul je profiel aan",
+	"profileSetup.description": "Voeg je echte naam en een profielfoto toe om verder te gaan.",
+	"profileSetup.addPhoto": "Voeg een profielfoto toe om verder te gaan.",
+	"profileSetup.changeName": "Vul je naam in, niet je gebruikersnaam."
 }
