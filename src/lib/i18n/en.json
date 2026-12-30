@@ -3194,5 +3194,9 @@
 	"profileSetup.title": "Complete your profile",
 	"profileSetup.description": "Add your real name and a profile picture to continue.",
 	"profileSetup.addPhoto": "Add a profile picture to continue.",
-	"profileSetup.changeName": "Enter your name instead of your username."
+	"profileSetup.changeName": "Enter your name instead of your username.",
+	"branding.favicon": "Browser tab icon (favicon)",
+	"branding.faviconHint": "PNG, JPEG, WebP, GIF or ICO, at most 2 MB. A square image works best. Without one, the app icon is used.",
+	"branding.faviconChoose": "Choose image",
+	"branding.faviconReset": "Use the app icon"
 }

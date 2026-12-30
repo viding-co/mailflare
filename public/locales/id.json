@@ -3151,5 +3151,9 @@
 	"profileSetup.title": "Lengkapi profil Anda",
 	"profileSetup.description": "Isi nama asli dan foto profil Anda untuk melanjutkan.",
 	"profileSetup.addPhoto": "Tambahkan foto profil untuk melanjutkan.",
-	"profileSetup.changeName": "Isi nama Anda, bukan username."
+	"profileSetup.changeName": "Isi nama Anda, bukan username.",
+	"branding.favicon": "Ikon tab browser (favicon)",
+	"branding.faviconHint": "PNG, JPEG, WebP, GIF, atau ICO, maksimal 2 MB. Gambar persegi paling pas. Tanpa ini, ikon aplikasi yang dipakai.",
+	"branding.faviconChoose": "Pilih gambar",
+	"branding.faviconReset": "Pakai ikon aplikasi"
 }
