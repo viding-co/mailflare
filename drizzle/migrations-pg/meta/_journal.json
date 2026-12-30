@@ -253,6 +253,13 @@
       "when": 1796004388348,
       "tag": "0035_webhook_auth_token",
       "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1798668093040,
+      "tag": "0036_announcements",
+      "breakpoints": true
     }
   ]
 }

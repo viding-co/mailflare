@@ -26,4 +26,5 @@ How-to guides for everyday tasks. For setup and technical references, see the [d
 ## Administrators
 
 - [Managing people and mailboxes](admin-users.md)
+- [Announcements](announcements.md)
 - [Backup and restore](admin-backups.md)

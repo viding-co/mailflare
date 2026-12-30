@@ -1210,6 +1210,41 @@ export const bookingEvents = sqliteTable(
 	(t) => [index("booking_events_user_idx").on(t.userId), uniqueIndex("booking_events_user_slug_idx").on(t.userId, t.slug)],
 );
 
+/** An internal announcement. Its email waits in the bucket under `announcements/` until everyone has a copy. */
+export const announcements = sqliteTable(
+	"announcements",
+	{
+		id: text("id").primaryKey(),
+		userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+		subject: text("subject").notNull(),
+		body: text("body").notNull(),
+		requireAck: bool("require_ack").notNull().default(false),
+		attachmentCount: integer("attachment_count").notNull().default(0),
+		/** scheduled, sending or sent. */
+		status: text("status").notNull(),
+		scheduledAt: timestamp("scheduled_at"),
+		/** When the current delivery attempt began; an old one may be taken over. */
+		startedAt: timestamp("started_at"),
+		sentAt: timestamp("sent_at"),
+		createdAt: timestamp("created_at").notNull().$defaultFn(() => new Date()),
+	},
+	(t) => [index("announcements_status_idx").on(t.status, t.scheduledAt)],
+);
+
+export const announcementRecipients = sqliteTable(
+	"announcement_recipients",
+	{
+		id: text("id").primaryKey(),
+		announcementId: text("announcement_id").notNull().references(() => announcements.id, { onDelete: "cascade" }),
+		userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+		/** The copy in the recipient's inbox; empty for an account without its own mailbox. */
+		messageId: text("message_id"),
+		deliveredAt: timestamp("delivered_at"),
+		acknowledgedAt: timestamp("acknowledged_at"),
+	},
+	(t) => [uniqueIndex("announcement_recipients_unique_idx").on(t.announcementId, t.userId), index("announcement_recipients_user_idx").on(t.userId, t.acknowledgedAt)],
+);
+
 /**
  * A booking event's own guest confirmation. Kept out of `booking_events` because the public booking page selects
  * the whole row, which would fail before the migration; an empty subject or body falls back to the built-in text.

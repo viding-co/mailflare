@@ -160,6 +160,7 @@ A schema change needs a migration for each database type. See [migrations](docs/
 - [Account security](docs/usage/account-security.md)
 - [Mail apps](docs/usage/mail-apps.md)
 - [Managing people and mailboxes](docs/usage/admin-users.md)
+- [Announcements](docs/usage/announcements.md)
 - [Backup and restore](docs/usage/admin-backups.md)
 
 ### Setup and reference

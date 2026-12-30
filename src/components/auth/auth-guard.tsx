@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { fetchSessionInfo, peekSessionInfo, type SessionInfo } from "@/hooks/use-current-user";
 import type { AuthGuardProps } from "./auth-guard-types";
 import { ProfileSetup } from "./profile-setup";
+import { PendingAnnouncements } from "@/components/announcements/pending-announcements";
 import { LoadingTransition } from "@/components/loading-transition";
 import { saveUserTimeZonePreference } from "@/lib/time/client";
 
@@ -94,5 +95,10 @@ export function AuthGuard({ children, mode = "protected", requireMailbox, requir
 
 	if (mode === "public") return <>{children}</>;
 	if (incompleteUser) return <ProfileSetup user={incompleteUser} onDone={() => setIncompleteUser(null)} />;
-	return <LoadingTransition ready={authorized}>{children}</LoadingTransition>;
+	return (
+		<>
+			<LoadingTransition ready={authorized}>{children}</LoadingTransition>
+			{authorized && pathname !== "/setup" && <PendingAnnouncements />}
+		</>
+	);
 }
