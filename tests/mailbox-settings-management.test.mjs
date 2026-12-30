@@ -216,6 +216,16 @@ test("administrators can manage aliases within the mailbox's domain-owner scope"
 	assert.ok(f.calls.some(call => call.method === "DELETE"));
 });
 
+test("user managers can add aliases to the accounts they manage, on their creator's domains only", async t => {
+	const f = await fixture(t);
+	const add = (mailboxId, domainId) => aliases.POST(
+		f.request("manager", `/api/mailboxes/${mailboxId}/aliases`, "POST", { localPart: "billing", domainId }), context(mailboxId));
+	assert.equal((await add("m-sam", "one")).status, 200);
+	assert.equal((await add("m-remote", "two")).status, 404);
+	assert.equal((await add("m-owner", "one")).status, 404);
+	assert.deepEqual(f.sql.prepare("SELECT mailbox_id, domain_id FROM mailbox_aliases").all().map(row => ({ ...row })), [{ mailbox_id: "m-sam", domain_id: "one" }]);
+});
+
 test("mailbox owners who cannot create mailboxes on the domain cannot add aliases there", async t => {
 	const f = await fixture(t);
 	for (const [actor, mailboxId, domainId] of [["remote", "m-remote", "two"], ["sam", "m-sales", "one"]]) {

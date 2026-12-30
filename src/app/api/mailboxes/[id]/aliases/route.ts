@@ -6,6 +6,7 @@ import { domains, mailboxAliases, mailboxes } from "@/db/schema";
 import { requireUser } from "@/lib/auth/cookies";
 import { getEnv } from "@/lib/cloudflare";
 import { deleteEmailRoutingRuleForAddress, ensureEmailRoutingRuleToWorker } from "@/lib/cloudflare-api";
+import { domainListOwnerIds } from "@/lib/domains/utils";
 import { newId } from "@/lib/ids";
 import { findAllDomainsMailboxFor } from "@/lib/mailboxes/domain-addresses";
 import { getMailboxSettingsAccess } from "@/lib/mailboxes/settings-access";
@@ -44,11 +45,6 @@ const MASKED_ALPHABET = "abcdefghjkmnpqrstuvwxyz23456789";
 function generateMaskedLocalPart(): string {
 	const bytes = crypto.getRandomValues(new Uint8Array(10));
 	return Array.from(bytes, (byte) => MASKED_ALPHABET[byte % MASKED_ALPHABET.length]).join("");
-}
-
-/** An alias is a new address, so it follows the same rule as creating a mailbox on the domain. */
-function canCreateAddressesOn(user: Awaited<ReturnType<typeof requireUser>>, domainOwnerId: string) {
-	return domainOwnerId === user.id || (user.canManageMailboxes && !!user.createdByUserId && domainOwnerId === user.createdByUserId);
 }
 
 function listMailboxAliases(db: ReturnType<typeof getDb>, mailboxId: string) {
@@ -104,7 +100,7 @@ export async function POST(request: Request, { params }: MailboxRouteParams) {
 	if (!mailbox) return NextResponse.json({ error: "Mailbox not found" }, { status: 404 });
 
 	const ownerId = await getDomainOwnerId(db, mailbox.domainId);
-	const [domain] = ownerId && canCreateAddressesOn(user, ownerId)
+	const [domain] = ownerId && domainListOwnerIds(user).includes(ownerId)
 		? await db
 				.select({ id: domains.id, hostname: domains.hostname, zoneId: domains.zoneId, receivingProvider: domains.receivingProvider })
 				.from(domains)
