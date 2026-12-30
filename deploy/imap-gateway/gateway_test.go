@@ -636,6 +636,26 @@ func TestFlagsMoveAndDelete(t *testing.T) {
 	}
 }
 
+func TestExpungeSparesMailJustMovedToTrash(t *testing.T) {
+	h := start(t)
+	h.fake.put(received("a", "mb~inbox", "one"))
+	c := h.login(nil)
+	c.Select("INBOX", nil).Wait()
+	if err := c.Store(imap.SeqSetNum(1), &imap.StoreFlags{Op: imap.StoreFlagsAdd, Flags: []imap.Flag{imap.FlagDeleted}}, nil).Close(); err != nil {
+		t.Fatal(err)
+	}
+	h.fake.Lock()
+	h.fake.mails["a"].folder = "mb~trash" // in the browser, before the gateway noticed
+	h.fake.changed("a")
+	h.fake.Unlock()
+	if err := c.Expunge().Close(); err != nil {
+		t.Fatal(err)
+	}
+	if m := h.mail("a"); m == nil || m.folder != "mb~trash" {
+		t.Fatal("gone for good", m)
+	}
+}
+
 func (h *harness) smtp(protocol string) *smtp.Client {
 	h.Helper()
 	c := smtp.NewClient(h.dial(protocol, "127.0.0.1"))

@@ -221,7 +221,8 @@ func (m *mailbox) changeFlags(c *client, update map[string]any, deleted map[stri
 }
 
 // Expunge removes what the client marked \Deleted. Outside Trash and Drafts that only means a move to
-// Trash, so mail is never lost in one step.
+// Trash, so mail is never lost in one step. It asks for that move by name: "destroy" would be final for a
+// message that someone moved to Trash in the browser a moment ago.
 func (s *session) Expunge(_ *imapserver.ExpungeWriter, uids *imap.UIDSet) error {
 	if s.readOnly {
 		return errReadOnly
@@ -241,7 +242,18 @@ func (s *session) Expunge(_ *imapserver.ExpungeWriter, uids *imap.UIDSet) error 
 	for _, id := range ids {
 		delete(m.deleted, id) // or it would arrive in Trash marked for removal
 	}
-	return imapError(m.set(s.client, nil, ids))
+	if s.folder.role == "trash" || s.folder.role == "drafts" {
+		return imapError(m.set(s.client, nil, ids))
+	}
+	trash := m.folderWithRole("trash")
+	if trash == nil {
+		return imapError(&jmapError{Description: "This mailbox has no Trash folder"})
+	}
+	update := map[string]any{}
+	for _, id := range ids {
+		update[id] = map[string]any{"mailboxIds": map[string]bool{trash.id: true}}
+	}
+	return imapError(m.set(s.client, update, nil))
 }
 
 func (s *session) Move(_ *imapserver.MoveWriter, numSet imap.NumSet, dest string) error {
