@@ -2,12 +2,14 @@ package main
 
 import (
 	"bytes"
+	"cmp"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
 	"net/http"
 	"net/url"
+	"strings"
 	"time"
 )
 
@@ -72,26 +74,31 @@ type jmapEmail struct {
 	Attachments []jmapPart `json:"attachments"`
 }
 
-func (c *client) do(method, path string, body any) (*http.Response, error) {
-	var reader io.Reader
-	if body != nil {
-		data, err := json.Marshal(body)
-		if err != nil {
-			return nil, err
-		}
-		reader = bytes.NewReader(data)
-	}
-	req, err := http.NewRequest(method, c.base+path, reader)
+// jmapError is Mailflare refusing something for good.
+type jmapError struct {
+	Type        string `json:"type"`
+	Description string `json:"description"`
+}
+
+func (e *jmapError) Error() string {
+	return strings.Join(strings.Fields(cmp.Or(e.Description, e.Type)), " ")
+}
+
+func (c *client) do(method, path, contentType string, body []byte) (*http.Response, error) {
+	req, err := http.NewRequest(method, c.base+path, bytes.NewReader(body))
 	if err != nil {
 		return nil, err
 	}
 	req.Header.Set("Authorization", "Bearer "+c.key)
-	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("User-Agent", "mailflare-imap-gateway")
+	if contentType != "" {
+		req.Header.Set("Content-Type", contentType)
+	}
 	res, err := httpClient.Do(req)
 	if err != nil {
 		return nil, err
 	}
-	if res.StatusCode == http.StatusOK {
+	if res.StatusCode == http.StatusOK || res.StatusCode == http.StatusCreated {
 		return res, nil
 	}
 	res.Body.Close()
@@ -104,8 +111,21 @@ func (c *client) do(method, path string, body any) (*http.Response, error) {
 	return nil, fmt.Errorf("mailflare answered %s %s with %d", method, path, res.StatusCode)
 }
 
+// upload stores a message until an import claims it.
+func (c *client) upload(message []byte) (string, error) {
+	res, err := c.do("POST", "/jmap/upload/"+url.PathEscape(c.accountID), "message/rfc822", message)
+	if err != nil {
+		return "", err
+	}
+	defer res.Body.Close()
+	var stored struct {
+		BlobID string `json:"blobId"`
+	}
+	return stored.BlobID, json.NewDecoder(res.Body).Decode(&stored)
+}
+
 func (c *client) session() (*jmapSession, error) {
-	res, err := c.do("GET", "/jmap/session", nil)
+	res, err := c.do("GET", "/jmap/session", "", nil)
 	if err != nil {
 		return nil, err
 	}
@@ -117,10 +137,14 @@ func (c *client) session() (*jmapSession, error) {
 // call runs one JMAP method and decodes its answer into out.
 func (c *client) call(method string, args map[string]any, out any) error {
 	args["accountId"] = c.accountID
-	res, err := c.do("POST", "/jmap/api", map[string]any{
-		"using":       []string{"urn:ietf:params:jmap:core", "urn:ietf:params:jmap:mail"},
+	body, err := json.Marshal(map[string]any{
+		"using":       []string{"urn:ietf:params:jmap:core", "urn:ietf:params:jmap:mail", "urn:ietf:params:jmap:submission"},
 		"methodCalls": []any{[]any{method, args, "0"}},
 	})
+	if err != nil {
+		return err
+	}
+	res, err := c.do("POST", "/jmap/api", "application/json", body)
 	if err != nil {
 		return err
 	}
@@ -131,7 +155,8 @@ func (c *client) call(method string, args map[string]any, out any) error {
 	if err := json.NewDecoder(res.Body).Decode(&answer); err != nil {
 		return err
 	}
-	if len(answer.MethodResponses) != 1 || len(answer.MethodResponses[0]) < 2 {
+	// A submission is followed by a second answer, about the draft it removed.
+	if len(answer.MethodResponses) == 0 || len(answer.MethodResponses[0]) < 2 {
 		return fmt.Errorf("%s: unexpected answer", method)
 	}
 	var name string
@@ -169,7 +194,7 @@ func (c *client) emails(ids []string, properties []string, bodies bool) ([]jmapE
 }
 
 func (c *client) blob(id string) ([]byte, error) {
-	res, err := c.do("GET", "/jmap/download/"+url.PathEscape(c.accountID)+"/"+url.PathEscape(id)+"/blob", nil)
+	res, err := c.do("GET", "/jmap/download/"+url.PathEscape(c.accountID)+"/"+url.PathEscape(id)+"/blob", "", nil)
 	if err != nil {
 		return nil, err
 	}

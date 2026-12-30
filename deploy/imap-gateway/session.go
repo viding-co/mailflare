@@ -18,7 +18,7 @@ import (
 )
 
 var (
-	errReadOnly  = &imap.Error{Type: imap.StatusResponseTypeNo, Code: imap.ResponseCodeNoPerm, Text: "This server is read-only for now"}
+	errReadOnly  = &imap.Error{Type: imap.StatusResponseTypeNo, Code: imap.ResponseCodeNoPerm, Text: "Not possible here; use Mailflare in the browser, or open the mailbox for writing"}
 	errNoMailbox = &imap.Error{Type: imap.StatusResponseTypeNo, Code: imap.ResponseCodeNonExistent, Text: "No such mailbox"}
 	errBusy      = &imap.Error{Type: imap.StatusResponseTypeNo, Code: imap.ResponseCodeUnavailable, Text: "Mailflare is not reachable, try again"}
 )
@@ -36,19 +36,21 @@ type session struct {
 	mailbox *mailbox
 	folder  *folder
 	view    *imapserver.SessionTracker
+
+	readOnly bool
 }
 
-var _ imapserver.SessionNamespace = (*session)(nil)
+var (
+	_ imapserver.SessionNamespace   = (*session)(nil)
+	_ imapserver.SessionMove        = (*session)(nil)
+	_ imapserver.SessionAppendLimit = (*session)(nil)
+)
 
 func (s *session) Login(username, password string) error {
-	c, m, err := s.gateway.login(s.ip, username, password)
+	c, m, err := s.gateway.login("imap", s.ip, username, password)
 	if errors.Is(err, errAuth) {
 		return imapserver.ErrAuthFailed
-	} else if err == nil {
-		err = m.refresh(c)
-	}
-	if err != nil {
-		log.Printf("imap login: %v", err)
+	} else if err != nil {
 		return errBusy
 	}
 	s.client, s.mailbox = c, m
@@ -79,7 +81,7 @@ func (s *session) refresh() error {
 	return nil
 }
 
-func (s *session) Select(name string, _ *imap.SelectOptions) (*imap.SelectData, error) {
+func (s *session) Select(name string, options *imap.SelectOptions) (*imap.SelectData, error) {
 	if err := s.refresh(); err != nil {
 		return nil, err
 	}
@@ -89,13 +91,14 @@ func (s *session) Select(name string, _ *imap.SelectOptions) (*imap.SelectData, 
 	if f == nil {
 		return nil, errNoMailbox
 	}
-	s.folder, s.view = f, f.tracker.NewSession()
+	s.folder, s.view, s.readOnly = f, f.tracker.NewSession(), options.ReadOnly
 	return &imap.SelectData{
-		Flags:       []imap.Flag{imap.FlagSeen, imap.FlagAnswered, imap.FlagFlagged, imap.FlagDeleted, imap.FlagDraft},
-		NumMessages: uint32(len(f.messages)),
-		UIDNext:     f.uidNext,
-		UIDValidity: f.uidValidity,
-		ReadOnly:    true,
+		Flags:          []imap.Flag{imap.FlagSeen, imap.FlagAnswered, imap.FlagFlagged, imap.FlagDeleted, imap.FlagDraft},
+		PermanentFlags: []imap.Flag{imap.FlagSeen, imap.FlagFlagged, imap.FlagDeleted},
+		NumMessages:    uint32(len(f.messages)),
+		UIDNext:        f.uidNext,
+		UIDValidity:    f.uidValidity,
+		ReadOnly:       options.ReadOnly,
 	}, nil
 }
 
@@ -405,9 +408,7 @@ func (q *query) match(criteria *imap.SearchCriteria) bool {
 			return false
 		}
 	}
-	has := func(flag imap.Flag) bool {
-		return slices.ContainsFunc(q.item.flags, func(f imap.Flag) bool { return strings.EqualFold(string(f), string(flag)) })
-	}
+	has := func(flag imap.Flag) bool { return hasFlag(q.item.flags, flag) }
 	if !inDays(msg.date, criteria.Since, criteria.Before) ||
 		!all(criteria.Flag, has) || slices.ContainsFunc(criteria.NotFlag, has) {
 		return false
@@ -495,13 +496,3 @@ func (s *session) Delete(string) error                              { return err
 func (s *session) Rename(string, string, *imap.RenameOptions) error { return errReadOnly }
 func (s *session) Subscribe(string) error                           { return nil }
 func (s *session) Unsubscribe(string) error                         { return errReadOnly }
-func (s *session) Expunge(*imapserver.ExpungeWriter, *imap.UIDSet) error {
-	return errReadOnly
-}
-func (s *session) Copy(imap.NumSet, string) (*imap.CopyData, error) { return nil, errReadOnly }
-func (s *session) Append(string, imap.LiteralReader, *imap.AppendOptions) (*imap.AppendData, error) {
-	return nil, errReadOnly
-}
-func (s *session) Store(*imapserver.FetchWriter, imap.NumSet, *imap.StoreFlags, *imap.StoreOptions) error {
-	return errReadOnly
-}

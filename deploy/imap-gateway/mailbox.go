@@ -1,7 +1,6 @@
 package main
 
 import (
-	"bytes"
 	"cmp"
 	"crypto/sha256"
 	"encoding/hex"
@@ -9,7 +8,6 @@ import (
 	"errors"
 	"fmt"
 	"log"
-	"net/http"
 	"os"
 	"path/filepath"
 	"slices"
@@ -51,13 +49,14 @@ type entry struct {
 // mailbox mirrors the index (not the content) of one Mailflare mailbox, shared by its connections.
 type mailbox struct {
 	accountID, id string
-	uidsURL       string
+	uidDir        string
 	cacheDir      string
 
-	syncMu  sync.Mutex // serialises network syncs; guards state, entries and checked
+	syncMu  sync.Mutex // serialises network syncs; guards state, entries, checked and deleted
 	state   string
 	entries map[string]entry
 	checked map[string]time.Time
+	deleted map[string]bool // ids marked \Deleted, which Mailflare has no field for
 
 	mu      sync.Mutex // guards folders and what they hold
 	folders []*folder
@@ -256,53 +255,21 @@ func (m *mailbox) describe(c *client, ids []string, roles map[string]string, ent
 	return nil
 }
 
-type uidRequest struct {
-	Folder string   `json:"folder"`
-	Keys   []string `json:"keys"`
-}
-
-type uidAnswer struct {
-	UIDValidity uint32     `json:"uidValidity"`
-	UIDNext     imap.UID   `json:"uidNext"`
-	UIDs        []imap.UID `json:"uids"`
-}
-
-// assignUIDs keeps the UID of every key it has seen in a folder and gives new keys the next numbers.
-func (m *mailbox) assignUIDs(requests []uidRequest) ([]uidAnswer, error) {
-	body, err := json.Marshal(requests)
-	if err != nil {
-		return nil, err
-	}
-	res, err := httpClient.Post(m.uidsURL, "application/json", bytes.NewReader(body))
-	if err != nil {
-		return nil, err
-	}
-	defer res.Body.Close()
-	if res.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("uid store answered %d", res.StatusCode)
-	}
-	var answers []uidAnswer
-	if err := json.NewDecoder(res.Body).Decode(&answers); err != nil {
-		return nil, err
-	}
-	if len(answers) != len(requests) {
-		return nil, errors.New("uid store answered for the wrong number of folders")
-	}
-	for i, answer := range answers {
-		if len(answer.UIDs) != len(requests[i].Keys) {
-			return nil, errors.New("uid store answered for the wrong number of messages")
-		}
-	}
-	return answers, nil
-}
-
 // apply makes the folders match entries and queues the differences for open connections.
 func (m *mailbox) apply(loaded []*folder, entries map[string]entry) error {
 	wanted := map[string][]message{}
-	for _, e := range entries {
+	for id, e := range entries {
+		if m.deleted[id] {
+			e.message.flags = append(slices.Clone(e.message.flags), imap.FlagDeleted)
+		}
 		wanted[e.folder] = append(wanted[e.folder], e.message)
 	}
-	requests := make([]uidRequest, len(loaded))
+	for id := range m.deleted {
+		if _, ok := entries[id]; !ok {
+			delete(m.deleted, id)
+		}
+	}
+	numbers := make([]*uidFile, len(loaded))
 	for i, f := range loaded {
 		slices.SortFunc(wanted[f.id], func(a, b message) int {
 			return cmp.Or(a.date.Compare(b.date), strings.Compare(a.id, b.id))
@@ -311,11 +278,10 @@ func (m *mailbox) apply(loaded []*folder, entries map[string]entry) error {
 		for j, msg := range wanted[f.id] {
 			keys[j] = msg.key
 		}
-		requests[i] = uidRequest{Folder: m.accountID + "/" + f.id, Keys: keys}
-	}
-	answers, err := m.assignUIDs(requests)
-	if err != nil {
-		return err
+		var err error
+		if numbers[i], err = assignUIDs(m.uidDir, m.accountID+"/"+f.id, keys); err != nil {
+			return err
+		}
 	}
 
 	m.mu.Lock()
@@ -332,10 +298,10 @@ func (m *mailbox) apply(loaded []*folder, entries map[string]entry) error {
 		} else {
 			f.tracker = imapserver.NewMailboxTracker(0)
 		}
-		loaded[i].uidValidity, loaded[i].uidNext = answers[i].UIDValidity, answers[i].UIDNext
+		loaded[i].uidValidity, loaded[i].uidNext = numbers[i].Validity, numbers[i].Next
 		messages := wanted[f.id]
 		for j := range messages {
-			messages[j].uid = answers[i].UIDs[j]
+			messages[j].uid = numbers[i].UIDs[messages[j].key]
 		}
 		loaded[i].update(messages)
 	}
@@ -385,7 +351,7 @@ func (m *mailbox) find(name string) *folder {
 }
 
 // raw returns the full message, from disk when it was read before.
-// shortcut: the cache is never trimmed; add eviction before mailboxes near the 2 GB disk use this.
+// shortcut: the cache is never trimmed; add eviction when the mailboxes outgrow the disk.
 func (m *mailbox) raw(c *client, msg *message) ([]byte, error) {
 	sum := sha256.Sum256([]byte(m.accountID + "/" + msg.key))
 	path := filepath.Join(m.cacheDir, hex.EncodeToString(sum[:]))
@@ -422,6 +388,7 @@ func writeFile(path string, data []byte) error {
 		return err
 	}
 	_, err = temp.Write(data)
+	err = errors.Join(err, temp.Sync())
 	if err = errors.Join(err, temp.Close()); err == nil {
 		err = os.Rename(temp.Name(), path)
 	}

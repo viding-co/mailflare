@@ -10,7 +10,9 @@ import (
 )
 
 var (
-	clientLine = regexp.MustCompile(`^(\S{1,32}) ((?i:UID )?[A-Za-z]+)(.*)`)
+	// Only real commands: lines of an uploaded message pass here too, and must not be logged.
+	clientLine = regexp.MustCompile(`^(\S{1,32}) ((?i:CAPABILITY|NOOP|LOGOUT|ID|LOGIN|AUTHENTICATE|ENABLE|SELECT|EXAMINE|CREATE|DELETE|RENAME|SUBSCRIBE|UNSUBSCRIBE|LIST|LSUB|NAMESPACE|STATUS|APPEND|IDLE|CHECK|CLOSE|UNSELECT|EXPUNGE|(?:UID )?(?:SEARCH|FETCH|STORE|COPY|MOVE|EXPUNGE)))(?: (.*))?$`)
+	fetchItems = regexp.MustCompile(`^[\d:*,]+ [A-Z(][\w.()\[\]<> :-]*$`)
 	serverLine = regexp.MustCompile(`^(\S{1,32}) (OK|NO|BAD)\b(.*)`)
 )
 
@@ -53,8 +55,8 @@ func (t *trace) received(data []byte) {
 			continue
 		}
 		name := strings.ToUpper(match[2])
-		if strings.HasSuffix(name, "FETCH") {
-			name += match[3]
+		if strings.HasSuffix(name, "FETCH") && fetchItems.MatchString(match[3]) {
+			name += " " + match[3]
 		}
 		t.pending[match[1]] = pendingCommand{name, time.Now()}
 	}
