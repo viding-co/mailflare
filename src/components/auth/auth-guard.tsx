@@ -2,8 +2,9 @@
 
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { fetchSessionInfo, peekSessionInfo } from "@/hooks/use-current-user";
+import { fetchSessionInfo, peekSessionInfo, type SessionInfo } from "@/hooks/use-current-user";
 import type { AuthGuardProps } from "./auth-guard-types";
+import { ProfileSetup } from "./profile-setup";
 import { LoadingTransition } from "@/components/loading-transition";
 import { saveUserTimeZonePreference } from "@/lib/time/client";
 
@@ -11,6 +12,7 @@ export function AuthGuard({ children, mode = "protected", requireMailbox, requir
 	const pathname = usePathname();
 	const router = useRouter();
 	const [authorized, setAuthorized] = useState(mode === "public");
+	const [incompleteUser, setIncompleteUser] = useState<SessionInfo["user"]>(null);
 
 	useEffect(() => {
 		let cancelled = false;
@@ -67,6 +69,8 @@ export function AuthGuard({ children, mode = "protected", requireMailbox, requir
 					return;
 				}
 
+				// Connecting the first domain comes before the profile.
+				setIncompleteUser(pathname !== "/setup" && data.user?.missingProfile.length ? data.user : null);
 				setAuthorized(true);
 			} catch {
 				if (!cancelled) setAuthorized(true);
@@ -89,5 +93,6 @@ export function AuthGuard({ children, mode = "protected", requireMailbox, requir
 	}, []);
 
 	if (mode === "public") return <>{children}</>;
+	if (incompleteUser) return <ProfileSetup user={incompleteUser} onDone={() => setIncompleteUser(null)} />;
 	return <LoadingTransition ready={authorized}>{children}</LoadingTransition>;
 }

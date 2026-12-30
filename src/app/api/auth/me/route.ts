@@ -4,6 +4,7 @@ import { getEnv } from "@/lib/cloudflare";
 import { getDomainPlatform } from "@/lib/domains/platform";
 import { hasPrimaryDomain, userHasMailboxes } from "@/lib/user";
 import { getLicenseEntitlements } from "@/lib/licenses/service";
+import { missingProfileFields } from "@/lib/profile/setup";
 import { hasCloudflareCredentials, isNodeRuntime, isVercelRuntime } from "@/lib/runtime";
 
 export async function GET(request: Request) {
@@ -43,6 +44,7 @@ export async function GET(request: Request) {
 			spamStrictness: user.spamStrictness,
 			showFullRecipientAddresses: user.showFullRecipientAddresses,
 			hasAvatar: !!user.avatarKey,
+			missingProfile: missingProfileFields(user),
 			mfaEnabled: user.totpEnabled,
 		},
 		runtime: isNodeRuntime(env) ? "node" : isVercelRuntime(env) ? "vercel" : "cloudflare",

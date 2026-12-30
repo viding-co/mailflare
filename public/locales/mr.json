@@ -3170,5 +3170,9 @@
 	"mcp.settings.edit": "संपादित करा",
 	"mcp.settings.editTitle": "{name} संपादित करा",
 	"mcp.settings.saveChanges": "बदल जतन करा",
-	"mcp.settings.keepSecret": "जतन केलेले टोकन ठेवण्यासाठी रिकामे सोडा."
+	"mcp.settings.keepSecret": "जतन केलेले टोकन ठेवण्यासाठी रिकामे सोडा.",
+	"profileSetup.title": "तुमचे प्रोफाइल पूर्ण करा",
+	"profileSetup.description": "पुढे जाण्यासाठी तुमचे खरे नाव आणि प्रोफाइल फोटो जोडा.",
+	"profileSetup.addPhoto": "पुढे जाण्यासाठी प्रोफाइल फोटो जोडा.",
+	"profileSetup.changeName": "वापरकर्तानावाऐवजी तुमचे नाव टाका."
 }

@@ -3147,5 +3147,9 @@
 	"mcp.settings.edit": "編集",
 	"mcp.settings.editTitle": "{name} を編集",
 	"mcp.settings.saveChanges": "変更を保存",
-	"mcp.settings.keepSecret": "空欄にすると保存済みのトークンを保持します。"
+	"mcp.settings.keepSecret": "空欄にすると保存済みのトークンを保持します。",
+	"profileSetup.title": "プロフィールを完成させてください",
+	"profileSetup.description": "続けるには、本名とプロフィール写真を追加してください。",
+	"profileSetup.addPhoto": "続けるには、プロフィール写真を追加してください。",
+	"profileSetup.changeName": "ユーザー名ではなく、お名前を入力してください。"
 }

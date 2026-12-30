@@ -3170,5 +3170,9 @@
 	"mcp.settings.edit": "திருத்து",
 	"mcp.settings.editTitle": "{name} ஐத் திருத்து",
 	"mcp.settings.saveChanges": "மாற்றங்களைச் சேமி",
-	"mcp.settings.keepSecret": "சேமித்த டோக்கனை வைத்திருக்க வெறுமையாக விடவும்."
+	"mcp.settings.keepSecret": "சேமித்த டோக்கனை வைத்திருக்க வெறுமையாக விடவும்.",
+	"profileSetup.title": "உங்கள் சுயவிவரத்தை நிறைவு செய்யுங்கள்",
+	"profileSetup.description": "தொடர உங்கள் உண்மையான பெயரையும் சுயவிவரப் படத்தையும் சேர்க்கவும்.",
+	"profileSetup.addPhoto": "தொடர சுயவிவரப் படத்தைச் சேர்க்கவும்.",
+	"profileSetup.changeName": "பயனர்பெயருக்குப் பதிலாக உங்கள் பெயரை உள்ளிடவும்."
 }

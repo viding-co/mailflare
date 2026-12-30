@@ -3170,5 +3170,9 @@
 	"mcp.settings.edit": "ಸಂಪಾದಿಸಿ",
 	"mcp.settings.editTitle": "{name} ಸಂಪಾದಿಸಿ",
 	"mcp.settings.saveChanges": "ಬದಲಾವಣೆ ಉಳಿಸಿ",
-	"mcp.settings.keepSecret": "ಉಳಿಸಿದ ಟೋಕನ್ ಇರಿಸಲು ಖಾಲಿ ಬಿಡಿ."
+	"mcp.settings.keepSecret": "ಉಳಿಸಿದ ಟೋಕನ್ ಇರಿಸಲು ಖಾಲಿ ಬಿಡಿ.",
+	"profileSetup.title": "ನಿಮ್ಮ ಪ್ರೊಫೈಲ್ ಪೂರ್ಣಗೊಳಿಸಿ",
+	"profileSetup.description": "ಮುಂದುವರಿಸಲು ನಿಮ್ಮ ನಿಜವಾದ ಹೆಸರು ಮತ್ತು ಪ್ರೊಫೈಲ್ ಫೋಟೋ ಸೇರಿಸಿ.",
+	"profileSetup.addPhoto": "ಮುಂದುವರಿಸಲು ಪ್ರೊಫೈಲ್ ಫೋಟೋ ಸೇರಿಸಿ.",
+	"profileSetup.changeName": "ಬಳಕೆದಾರ ಹೆಸರಿನ ಬದಲು ನಿಮ್ಮ ಹೆಸರನ್ನು ನಮೂದಿಸಿ."
 }

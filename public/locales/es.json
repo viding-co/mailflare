@@ -3191,5 +3191,9 @@
 	"agent.action.add_note": "Añadir nota",
 	"agent.action.approve": "Aprobar",
 	"agent.action.waiting": "Esperando tu respuesta",
-	"agent.action.finishUnsubscribe": "Abre la página del remitente para terminar de cancelar la suscripción"
+	"agent.action.finishUnsubscribe": "Abre la página del remitente para terminar de cancelar la suscripción",
+	"profileSetup.title": "Completa tu perfil",
+	"profileSetup.description": "Añade tu nombre real y una foto de perfil para continuar.",
+	"profileSetup.addPhoto": "Añade una foto de perfil para continuar.",
+	"profileSetup.changeName": "Escribe tu nombre en lugar de tu nombre de usuario."
 }

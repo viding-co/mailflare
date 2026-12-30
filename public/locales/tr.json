@@ -3170,5 +3170,9 @@
 	"mcp.settings.edit": "Düzenle",
 	"mcp.settings.editTitle": "{name} öğesini düzenle",
 	"mcp.settings.saveChanges": "Değişiklikleri kaydet",
-	"mcp.settings.keepSecret": "Kayıtlı belirteci korumak için boş bırakın."
+	"mcp.settings.keepSecret": "Kayıtlı belirteci korumak için boş bırakın.",
+	"profileSetup.title": "Profilinizi tamamlayın",
+	"profileSetup.description": "Devam etmek için gerçek adınızı ve bir profil fotoğrafı ekleyin.",
+	"profileSetup.addPhoto": "Devam etmek için bir profil fotoğrafı ekleyin.",
+	"profileSetup.changeName": "Kullanıcı adınızı değil, adınızı girin."
 }

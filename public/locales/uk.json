@@ -3212,5 +3212,9 @@
 	"agent.action.add_note": "Додати нотатку",
 	"agent.action.approve": "Схвалити",
 	"agent.action.waiting": "Очікує на вас",
-	"agent.action.finishUnsubscribe": "Відкрийте сторінку відправника, щоб завершити відписку"
+	"agent.action.finishUnsubscribe": "Відкрийте сторінку відправника, щоб завершити відписку",
+	"profileSetup.title": "Заповніть профіль",
+	"profileSetup.description": "Щоб продовжити, вкажіть справжнє ім’я та додайте фото профілю.",
+	"profileSetup.addPhoto": "Щоб продовжити, додайте фото профілю.",
+	"profileSetup.changeName": "Введіть своє ім’я, а не ім’я користувача."
 }

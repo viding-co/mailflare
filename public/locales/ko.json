@@ -3161,5 +3161,9 @@
 	"mcp.settings.edit": "편집",
 	"mcp.settings.editTitle": "{name} 편집",
 	"mcp.settings.saveChanges": "변경 사항 저장",
-	"mcp.settings.keepSecret": "비워 두면 저장된 토큰을 유지합니다."
+	"mcp.settings.keepSecret": "비워 두면 저장된 토큰을 유지합니다.",
+	"profileSetup.title": "프로필을 완성하세요",
+	"profileSetup.description": "계속하려면 실명과 프로필 사진을 추가하세요.",
+	"profileSetup.addPhoto": "계속하려면 프로필 사진을 추가하세요.",
+	"profileSetup.changeName": "사용자 이름이 아닌 본인 이름을 입력하세요."
 }

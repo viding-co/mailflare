@@ -3254,5 +3254,9 @@
 	"mcp.settings.edit": "تعديل",
 	"mcp.settings.editTitle": "تعديل {name}",
 	"mcp.settings.saveChanges": "حفظ التغييرات",
-	"mcp.settings.keepSecret": "اتركه فارغًا للإبقاء على الرمز المحفوظ."
+	"mcp.settings.keepSecret": "اتركه فارغًا للإبقاء على الرمز المحفوظ.",
+	"profileSetup.title": "أكمل ملفك الشخصي",
+	"profileSetup.description": "أضف اسمك الحقيقي وصورة للملف الشخصي للمتابعة.",
+	"profileSetup.addPhoto": "أضف صورة للملف الشخصي للمتابعة.",
+	"profileSetup.changeName": "أدخل اسمك بدلًا من اسم المستخدم."
 }

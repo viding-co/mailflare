@@ -3170,5 +3170,9 @@
 	"mcp.settings.edit": "തിരുത്തുക",
 	"mcp.settings.editTitle": "{name} തിരുത്തുക",
 	"mcp.settings.saveChanges": "മാറ്റങ്ങൾ സേവ് ചെയ്യുക",
-	"mcp.settings.keepSecret": "സേവ് ചെയ്ത ടോക്കൺ നിലനിർത്താൻ ശൂന്യമായി വിടുക."
+	"mcp.settings.keepSecret": "സേവ് ചെയ്ത ടോക്കൺ നിലനിർത്താൻ ശൂന്യമായി വിടുക.",
+	"profileSetup.title": "നിങ്ങളുടെ പ്രൊഫൈൽ പൂർത്തിയാക്കുക",
+	"profileSetup.description": "തുടരാൻ നിങ്ങളുടെ യഥാർത്ഥ പേരും പ്രൊഫൈൽ ചിത്രവും ചേർക്കുക.",
+	"profileSetup.addPhoto": "തുടരാൻ ഒരു പ്രൊഫൈൽ ചിത്രം ചേർക്കുക.",
+	"profileSetup.changeName": "ഉപയോക്തൃനാമത്തിന് പകരം നിങ്ങളുടെ പേര് നൽകുക."
 }
