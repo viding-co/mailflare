@@ -1,0 +1,31 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "mailflare-imap-gateway",
+	"account_id": "429cfd3cea272f5187a8d098e46cf652",
+	"main": "src/index.ts",
+	"compatibility_date": "2026-12-29",
+	"workers_dev": false,
+	"observability": { "enabled": true },
+	// Set with `wrangler secret put`: TLS_CERT and TLS_KEY (PEM).
+	"vars": {
+		"SMTP_HOST": "smtp.viding.co",
+		"MAILFLARE_URL": "https://inbox.viding.co"
+	},
+	"services": [{ "binding": "MAILFLARE", "service": "mailflare" }],
+	"version_metadata": { "binding": "VERSION" },
+	"durable_objects": { "bindings": [{ "name": "GATEWAY", "class_name": "Gateway" }] },
+	"exports": { "Gateway": { "type": "durable-object", "storage": "sqlite" } },
+	"containers": [
+		{
+			"name": "mailflare-imap-gateway",
+			"class_name": "Gateway",
+			"scheduling_policy": "durable_object",
+			"observability": { "logs": { "enabled": true } },
+			"images": {
+				"gateway": {
+					"image": "registry.cloudflare.com/429cfd3cea272f5187a8d098e46cf652/mailflare-imap-gateway@sha256:ef994d10a188fc6665963c334a2f5a87b50b0c79f60533ab5829955f7a8b5860"
+				}
+			}
+		}
+	]
+}

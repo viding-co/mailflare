@@ -1,0 +1,16 @@
+{
+  "name": "mailflare-imap-gateway",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc",
+    "test": "node --test src/uids.test.ts && cd container && go vet ./... && go test -race ./...",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.177.0",
+    "@cloudflare/workers-types": "^5.0.0",
+    "typescript": "^5"
+  }
+}
