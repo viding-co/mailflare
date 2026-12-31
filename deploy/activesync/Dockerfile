@@ -16,7 +16,7 @@ COPY apache.conf /etc/apache2/sites-available/000-default.conf
 RUN mkdir -p /srv/z-push /var/lib/z-push /var/log/z-push \
 	&& tar xzf /tmp/z-push.tar.gz -C /srv/z-push --strip-components=2 Z-Push-2.8.0/src \
 	&& php /tmp/configure.php \
-	&& php -l /srv/z-push/config.php && php -l /srv/z-push/backend/imap/config.php \
+	&& php -l /srv/z-push/config.php && php -l /srv/z-push/backend/imap/config.php && php -l /srv/z-push/backend/imap/imap.php \
 	&& chown www-data:www-data /var/lib/z-push /var/log/z-push \
 	&& rm /tmp/z-push.tar.gz /tmp/configure.php
 
