@@ -10,7 +10,7 @@ RUN apt-get update \
 ADD --checksum=sha256:0adfa46ea99ad13f11192688948471979c36254c447bded52ee048b35830c5c3 \
 	https://github.com/Z-Hub/Z-Push/archive/refs/tags/2.8.0.tar.gz /tmp/z-push.tar.gz
 COPY configure.php /tmp/configure.php
-COPY allowed-users.php /srv/allowed-users.php
+COPY allowed-users.php profile.php /srv/
 COPY apache.conf /etc/apache2/sites-available/000-default.conf
 
 RUN mkdir -p /srv/z-push /var/lib/z-push /var/log/z-push \

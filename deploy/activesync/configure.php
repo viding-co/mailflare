@@ -41,7 +41,7 @@ foreach ($settings as $file => $values) {
 	file_put_contents($path, $text);
 }
 
-// Z-Push 2.8.0 leaves two kinds of deleted mail in place, so it comes back on the phone.
+// Changes to Z-Push 2.8.0 itself. It leaves two kinds of deleted mail in place, which then comes back on the phone.
 $patches = [
 	// Deleting without going through Trash: MoveMessage wants a folder id, not a name.
 	'$this->MoveMessage($folderid, $id, $this->create_name_folder(IMAP_FOLDER_TRASH), $contentparameters)'
@@ -49,6 +49,9 @@ $patches = [
 	// Deleting inside Trash: arrives as a move from Trash to Trash.
 	'if ($imapid == $newfolderImapid) {'
 		=> "if (\$imapid == \$newfolderImapid) {\n            if (\$imapid == IMAP_FOLDER_TRASH) return \$this->DeleteMessage(\$folderid, \$id, \$contentparameters);",
+	// One mistyped password counted as three failures, and the gateway blocks an address after ten.
+	'$this->mbox = @imap_open($this->server , $username, $password, OP_HALFOPEN, 0, $this->imapParams);'
+		=> '$this->mbox = @imap_open($this->server , $username, $password, OP_HALFOPEN, 1, $this->imapParams);',
 ];
 $path = '/srv/z-push/backend/imap/imap.php';
 $text = file_get_contents($path);
