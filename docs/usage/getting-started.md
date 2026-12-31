@@ -28,14 +28,7 @@ Set up your workspace after deploying Mailflare: admin account, domain and first
 | Search (press `/`) | Find mail |
 | Command palette (`⌘K`) | Jump to actions |
 
-## Get notifications on your phone
-
-Open Mailflare in the phone's browser and sign in. A screen walks you through it:
-
-- **Android:** tap **Turn on notifications**, then **Allow**.
-- **iPhone and iPad (iOS 16.4 or later):** add Mailflare to the Home Screen, open it from the new icon, sign in, then tap **Turn on notifications**.
-
-You stay signed in as long as you open the app at least once every 30 days. After that, sign in again. Notifications need [Web Push](../deploy-cloudflare.md#web-push-notifications) on the server. Change your mind later under **Settings → Inbox**.
+You stay signed in as long as you open the app at least once every 30 days.
 
 ## Make it yours
 
