@@ -44,6 +44,8 @@ async function render(props) {
 	await act(async () => root.render(createElement(ProgressiveAvatarImage, props)));
 	return {
 		src: () => container.querySelector("img")?.getAttribute("src"),
+		background: () => container.querySelector("img")?.style.backgroundColor,
+		load: () => act(async () => container.querySelector("img").dispatchEvent(new dom.window.Event("load"))),
 		unmount: async () => {
 			await act(async () => root.unmount());
 			container.remove();
@@ -67,4 +69,14 @@ test("a versioned avatar keeps its query when the preview is skipped", async () 
 	const view = await render({ src: "/api/profile/avatar?v=42", alt: "", skipPreview: true });
 	assert.equal(view.src(), "/api/profile/avatar?v=42");
 	await view.unmount();
+});
+
+test("the initial stays visible until the picture loads, then is covered", async () => {
+	globalThis.Image = dom.window.Image;
+	const view = await render({ src: "/api/profile/avatar?v=transparent", alt: "" });
+	assert.equal(view.background(), "");
+	await view.load();
+	assert.equal(view.background(), "inherit");
+	await view.unmount();
+	delete globalThis.Image;
 });

@@ -64,7 +64,11 @@ export function ProgressiveAvatarImage({ src, alt, className, onError, skipPrevi
 			src={showFull ? src : getAvatarPreviewUrl(src)}
 			alt={alt}
 			className={className}
-			style={showFull ? undefined : { filter: "blur(4px)" }}
+			style={{
+				filter: showFull ? undefined : "blur(4px)",
+				// Callers draw the initial behind the image; the circle's own colour keeps it from showing through a transparent picture.
+				backgroundColor: showFull || previewReadyFor === src ? "inherit" : undefined,
+			}}
 			onLoad={() => {
 				if (!showFull) setPreviewReadyFor(src);
 				else rememberAvatarLoaded(src);
