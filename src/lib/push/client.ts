@@ -1,6 +1,13 @@
 "use client";
 
 import { authFetch } from "@/lib/auth/client";
+import { nextNotificationStep, type NotificationStep } from "./setup";
+
+/** Until when the setup screen stays away. */
+const SNOOZE_KEY = "mailflare-notification-setup-snooze";
+const SNOOZE_MS = 7 * 86_400_000;
+/** Whose mail this browser announces; several accounts can be signed in, and a browser has one subscription. */
+const OWNER_KEY = "mailflare-push-owner";
 
 type PushConfigResponse = {
 	enabled: boolean;
@@ -87,6 +94,47 @@ export async function getPushState(): Promise<{
 	};
 }
 
+export function snoozeNotificationSetup(): void {
+	localStorage.setItem(SNOOZE_KEY, String(Date.now() + SNOOZE_MS));
+}
+
+/**
+ * Ties this browser's subscription to the current sign-in (it ends with the old one), and
+ * tells what a phone still has to do when there is no subscription.
+ */
+async function prepareNotifications(userId: string): Promise<NotificationStep | null> {
+	const supportsPush = browserSupportsPush();
+	const step = nextNotificationStep({
+		userAgent: navigator.userAgent,
+		maxTouchPoints: navigator.maxTouchPoints,
+		supportsPush,
+		permission: supportsPush ? Notification.permission : "unsupported",
+		snoozed: Number(localStorage.getItem(SNOOZE_KEY)) > Date.now(),
+	});
+	const granted = supportsPush && Notification.permission === "granted";
+	if ((!step && !granted) || !(await loadPushConfig()).enabled) return null;
+	const subscription = granted ? await (await registerMailflareServiceWorker()).pushManager.getSubscription() : null;
+	if (!subscription) return step;
+	const owner = localStorage.getItem(OWNER_KEY);
+	if (!owner || owner === userId) {
+		await saveSubscription(subscription);
+		localStorage.setItem(OWNER_KEY, userId);
+	}
+	return null;
+}
+
+let preparation: Promise<NotificationStep | null> | null = null;
+
+/** Runs once per page load. */
+export function getNotificationStep(userId: string): Promise<NotificationStep | null> {
+	preparation ??= prepareNotifications(userId).catch(() => null);
+	return preparation;
+}
+
+export function finishNotificationSetup(): void {
+	preparation = Promise.resolve(null);
+}
+
 export async function enablePushNotifications(): Promise<void> {
 	if (!browserSupportsPush()) throw new Error("Push notifications are not supported by this browser");
 	const permission = await Notification.requestPermission();
@@ -106,6 +154,8 @@ export async function enablePushNotifications(): Promise<void> {
 
 	try {
 		await saveSubscription(subscription);
+		// The account that is signed in now takes it over at the next page load.
+		localStorage.removeItem(OWNER_KEY);
 	} catch (error) {
 		await subscription.unsubscribe().catch(() => false);
 		throw error;
@@ -126,6 +176,8 @@ export async function disablePushNotifications(): Promise<void> {
 	});
 	if (!response.ok) throw new Error("Failed to disable push notifications");
 	await subscription.unsubscribe();
+	// Switched off on purpose: do not bring it up again.
+	localStorage.setItem(SNOOZE_KEY, String(Number.MAX_SAFE_INTEGER));
 }
 
 export async function hasActivePushSubscription(): Promise<boolean> {

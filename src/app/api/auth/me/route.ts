@@ -1,5 +1,8 @@
+import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
+import { ACCOUNTS_COOKIE, cookieOptions } from "@/lib/auth/accounts";
 import { getCurrentUser } from "@/lib/auth/cookies";
+import { renewSession, SESSION_COOKIE } from "@/lib/auth/session";
 import { getEnv } from "@/lib/cloudflare";
 import { getDomainPlatform } from "@/lib/domains/platform";
 import { hasPrimaryDomain, userHasMailboxes } from "@/lib/user";
@@ -23,7 +26,7 @@ export async function GET(request: Request) {
 		]).catch((): [boolean, boolean] => [false, true]),
 	]);
 	const [hasMailboxes, isSetup] = setup;
-	return NextResponse.json({
+	const response = NextResponse.json({
 		user: {
 			id: user.id,
 			email: user.email,
@@ -53,4 +56,18 @@ export async function GET(request: Request) {
 		hasMailboxes,
 		isSetup,
 	});
+
+	// Every page load asks this, so whoever keeps using the app stays signed in and keeps getting push.
+	const jar = await cookies();
+	const token = jar.get(SESSION_COOKIE)?.value;
+	const renewed = !!token && await renewSession(env, token).catch((error) => {
+		console.error("Could not renew the session", error);
+		return false;
+	});
+	if (renewed) {
+		response.cookies.set(SESSION_COOKIE, token, cookieOptions());
+		const accounts = jar.get(ACCOUNTS_COOKIE)?.value;
+		if (accounts) response.cookies.set(ACCOUNTS_COOKIE, accounts, cookieOptions());
+	}
+	return response;
 }

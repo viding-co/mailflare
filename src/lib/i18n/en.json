@@ -3240,5 +3240,16 @@
 	"branding.favicon": "Browser tab icon (favicon)",
 	"branding.faviconHint": "PNG, JPEG, WebP, GIF or ICO, at most 2 MB. A square image works best. Without one, the app icon is used.",
 	"branding.faviconChoose": "Choose image",
-	"branding.faviconReset": "Use the app icon"
+	"branding.faviconReset": "Use the app icon",
+	"notificationSetup.title": "Get notified about new mail",
+	"notificationSetup.description": "Your phone tells you when new mail arrives, also when this app is closed.",
+	"notificationSetup.enable": "Turn on notifications",
+	"notificationSetup.allowHint": "Your phone then asks for permission. Tap Allow.",
+	"notificationSetup.installTitle": "Put this app on your Home Screen",
+	"notificationSetup.installDescription": "iPhone and iPad only show notifications from apps on the Home Screen. You do this once.",
+	"notificationSetup.share": "In Safari, tap Share",
+	"notificationSetup.shareHint": "Can't see it? Tap ••• first.",
+	"notificationSetup.addToHome": "Choose Add to Home Screen, then Add.",
+	"notificationSetup.openIcon": "Open the new icon on your Home Screen and sign in once more.",
+	"notificationSetup.later": "Not now"
 }
