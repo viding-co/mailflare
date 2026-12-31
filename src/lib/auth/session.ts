@@ -4,7 +4,8 @@ import { getDb } from "@/db";
 import { agentSendApprovals, apiKeys, sessions, users } from "@/db/schema";
 
 export const SESSION_COOKIE = "ep_session";
-const SESSION_DAYS = 30;
+const DAY_MS = 86_400_000;
+const SESSION_MS = 30 * DAY_MS;
 
 export function generateSessionToken(): string {
 	return newId("sess");
@@ -21,7 +22,7 @@ export async function createSession(env: CloudflareEnv, userId: string): Promise
 	const db = getDb(env);
 	const token = generateSessionToken();
 	const tokenHash = await hashSessionToken(token);
-	const expiresAt = new Date(Date.now() + SESSION_DAYS * 86_400_000);
+	const expiresAt = new Date(Date.now() + SESSION_MS);
 
 	await db.insert(sessions).values({
 		id: newId(),
@@ -66,6 +67,15 @@ export async function getSessionFromToken(
 		.where(and(eq(sessions.tokenHash, tokenHash), gt(sessions.expiresAt, new Date())))
 		.limit(1);
 	return session ?? null;
+}
+
+/** Starts the 30 days of a session in use over, at most once a day. Returns whether it did. */
+export async function renewSession(env: CloudflareEnv, token: string): Promise<boolean> {
+	const session = await getSessionFromToken(env, token);
+	const expiresAt = Date.now() + SESSION_MS;
+	if (!session || expiresAt - session.expiresAt.getTime() < DAY_MS) return false;
+	await getDb(env).update(sessions).set({ expiresAt: new Date(expiresAt) }).where(eq(sessions.id, session.id));
+	return true;
 }
 
 export async function deleteSession(env: CloudflareEnv, token: string): Promise<void> {

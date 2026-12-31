@@ -3194,5 +3194,16 @@
 	"branding.favicon": "Ikon tab browser (favicon)",
 	"branding.faviconHint": "PNG, JPEG, WebP, GIF, atau ICO, maksimal 2 MB. Gambar persegi paling pas. Tanpa ini, ikon aplikasi yang dipakai.",
 	"branding.faviconChoose": "Pilih gambar",
-	"branding.faviconReset": "Pakai ikon aplikasi"
+	"branding.faviconReset": "Pakai ikon aplikasi",
+	"notificationSetup.title": "Nyalakan notifikasi email",
+	"notificationSetup.description": "HP Anda memberi tahu setiap ada email baru, walaupun aplikasi ini ditutup.",
+	"notificationSetup.enable": "Nyalakan notifikasi",
+	"notificationSetup.allowHint": "Setelah itu HP meminta izin. Ketuk Izinkan.",
+	"notificationSetup.installTitle": "Pasang di Layar Utama",
+	"notificationSetup.installDescription": "iPhone dan iPad hanya menampilkan notifikasi dari aplikasi di Layar Utama. Cukup sekali.",
+	"notificationSetup.share": "Di Safari, ketuk Bagikan",
+	"notificationSetup.shareHint": "Tidak terlihat? Ketuk ••• dulu.",
+	"notificationSetup.addToHome": "Pilih Tambah ke Layar Utama, lalu Tambah.",
+	"notificationSetup.openIcon": "Buka ikon barunya di Layar Utama, lalu login sekali lagi.",
+	"notificationSetup.later": "Nanti saja"
 }
