@@ -15,6 +15,8 @@ $settings = [
 		'IMAP_PORT' => '993',
 		'IMAP_OPTIONS' => "'/ssl/norsh'",
 		'IMAP_USE_IDLE' => 'true',
+		// The gateway answers PHP's AUTHENTICATE PLAIN with an error; this makes it use LOGIN.
+		'IMAP_DISABLE_AUTHENTICATOR' => "'PLAIN'",
 		'IMAP_FOLDER_CONFIGURED' => 'true',
 		'IMAP_FOLDER_SENT' => "'Sent'",
 		'IMAP_FOLDER_DRAFT' => "'Drafts'",
@@ -28,7 +30,7 @@ foreach ($settings as $file => $values) {
 	$path = "/srv/z-push/$file";
 	$text = file_get_contents($path);
 	foreach ($values as $name => $value) {
-		$text = preg_replace_callback("/^(\s*define\('$name',\s*).*?\);/m", fn ($m) => "$m[1]$value);", $text, -1, $count);
+		$text = preg_replace_callback("/^(?:\/\/ )?(\s*define\('$name',\s*).*?\);/m", fn ($m) => "$m[1]$value);", $text, -1, $count);
 		if ($count !== 1) throw new Exception("$file: $name found $count times");
 	}
 	if ($file === 'backend/imap/config.php') {
