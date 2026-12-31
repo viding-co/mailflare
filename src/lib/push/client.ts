@@ -1,11 +1,7 @@
 "use client";
 
 import { authFetch } from "@/lib/auth/client";
-import { nextNotificationStep, type NotificationStep } from "./setup";
 
-/** Until when the setup screen stays away. */
-const SNOOZE_KEY = "mailflare-notification-setup-snooze";
-const SNOOZE_MS = 7 * 86_400_000;
 /** Whose mail this browser announces; several accounts can be signed in, and a browser has one subscription. */
 const OWNER_KEY = "mailflare-push-owner";
 
@@ -94,45 +90,21 @@ export async function getPushState(): Promise<{
 	};
 }
 
-export function snoozeNotificationSetup(): void {
-	localStorage.setItem(SNOOZE_KEY, String(Date.now() + SNOOZE_MS));
-}
-
-/**
- * Ties this browser's subscription to the current sign-in (it ends with the old one), and
- * tells what a phone still has to do when there is no subscription.
- */
-async function prepareNotifications(userId: string): Promise<NotificationStep | null> {
-	const supportsPush = browserSupportsPush();
-	const step = nextNotificationStep({
-		userAgent: navigator.userAgent,
-		maxTouchPoints: navigator.maxTouchPoints,
-		supportsPush,
-		permission: supportsPush ? Notification.permission : "unsupported",
-		snoozed: Number(localStorage.getItem(SNOOZE_KEY)) > Date.now(),
-	});
-	const granted = supportsPush && Notification.permission === "granted";
-	if ((!step && !granted) || !(await loadPushConfig()).enabled) return null;
-	const subscription = granted ? await (await registerMailflareServiceWorker()).pushManager.getSubscription() : null;
-	if (!subscription) return step;
+/** Ties this browser's subscription to the current sign-in; it ended with the old one. */
+async function reattachSubscription(userId: string): Promise<void> {
+	if (!browserSupportsPush() || Notification.permission !== "granted" || !(await loadPushConfig()).enabled) return;
+	const subscription = await (await registerMailflareServiceWorker()).pushManager.getSubscription();
 	const owner = localStorage.getItem(OWNER_KEY);
-	if (!owner || owner === userId) {
-		await saveSubscription(subscription);
-		localStorage.setItem(OWNER_KEY, userId);
-	}
-	return null;
+	if (!subscription || (owner && owner !== userId)) return;
+	await saveSubscription(subscription);
+	localStorage.setItem(OWNER_KEY, userId);
 }
 
-let preparation: Promise<NotificationStep | null> | null = null;
+let reattached: Promise<void> | null = null;
 
 /** Runs once per page load. */
-export function getNotificationStep(userId: string): Promise<NotificationStep | null> {
-	preparation ??= prepareNotifications(userId).catch(() => null);
-	return preparation;
-}
-
-export function finishNotificationSetup(): void {
-	preparation = Promise.resolve(null);
+export function resumePushNotifications(userId: string): void {
+	reattached ??= reattachSubscription(userId).catch(() => undefined);
 }
 
 export async function enablePushNotifications(): Promise<void> {
@@ -176,8 +148,6 @@ export async function disablePushNotifications(): Promise<void> {
 	});
 	if (!response.ok) throw new Error("Failed to disable push notifications");
 	await subscription.unsubscribe();
-	// Switched off on purpose: do not bring it up again.
-	localStorage.setItem(SNOOZE_KEY, String(Number.MAX_SAFE_INTEGER));
 }
 
 export async function hasActivePushSubscription(): Promise<boolean> {

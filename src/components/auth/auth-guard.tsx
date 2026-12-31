@@ -4,12 +4,10 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { fetchSessionInfo, peekSessionInfo, type SessionInfo } from "@/hooks/use-current-user";
 import type { AuthGuardProps } from "./auth-guard-types";
-import { NotificationSetup } from "./notification-setup";
 import { ProfileSetup } from "./profile-setup";
 import { PendingAnnouncements } from "@/components/announcements/pending-announcements";
 import { LoadingTransition } from "@/components/loading-transition";
-import { finishNotificationSetup, getNotificationStep } from "@/lib/push/client";
-import type { NotificationStep } from "@/lib/push/setup";
+import { resumePushNotifications } from "@/lib/push/client";
 import { saveUserTimeZonePreference } from "@/lib/time/client";
 
 export function AuthGuard({ children, mode = "protected", requireMailbox, requireRole, requirePrimary, requireFeature, allowAuthenticated }: AuthGuardProps) {
@@ -17,7 +15,6 @@ export function AuthGuard({ children, mode = "protected", requireMailbox, requir
 	const router = useRouter();
 	const [authorized, setAuthorized] = useState(mode === "public");
 	const [incompleteUser, setIncompleteUser] = useState<SessionInfo["user"]>(null);
-	const [notificationStep, setNotificationStep] = useState<NotificationStep | null>(null);
 
 	useEffect(() => {
 		let cancelled = false;
@@ -92,10 +89,7 @@ export function AuthGuard({ children, mode = "protected", requireMailbox, requir
 	const inApp = mode === "protected" && authorized && !incompleteUser && pathname !== "/setup";
 	useEffect(() => {
 		const userId = inApp ? peekSessionInfo()?.user?.id : null;
-		if (!userId) return;
-		let cancelled = false;
-		void getNotificationStep(userId).then((step) => { if (!cancelled) setNotificationStep(step); });
-		return () => { cancelled = true; };
+		if (userId) resumePushNotifications(userId);
 	}, [inApp]);
 
 	useEffect(() => {
@@ -108,9 +102,6 @@ export function AuthGuard({ children, mode = "protected", requireMailbox, requir
 
 	if (mode === "public") return <>{children}</>;
 	if (incompleteUser) return <ProfileSetup user={incompleteUser} onDone={() => setIncompleteUser(null)} />;
-	if (inApp && notificationStep) {
-		return <NotificationSetup step={notificationStep} onDone={() => { finishNotificationSetup(); setNotificationStep(null); }} />;
-	}
 	return (
 		<>
 			<LoadingTransition ready={authorized}>{children}</LoadingTransition>
