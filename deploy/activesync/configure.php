@@ -51,6 +51,10 @@ $patches = [
 		// One mistyped password counted as three failures, and the gateway blocks an address after ten.
 		'$this->mbox = @imap_open($this->server , $username, $password, OP_HALFOPEN, 0, $this->imapParams);'
 			=> '$this->mbox = @imap_open($this->server , $username, $password, OP_HALFOPEN, 1, $this->imapParams);',
+		// "Wrong password" makes an iPhone stop until someone opens its settings, so say that only when it is true.
+		// While the gateway restarts, answer 503, which the phone retries.
+		"\$username, \$this->server, imap_last_error()));\n            return false;"
+			=> "\$username, \$this->server, imap_last_error()));\n            if (!str_contains(implode(' ', imap_errors() ?: []), 'AUTHENTICATIONFAILED')) throw new ServiceUnavailableException('The mail server is not available');\n            return false;",
 	],
 	'lib/request/ping.php' => [
 		// Cloudflare drops a request that stays silent for 100 seconds. Refusing a longer wait makes an
