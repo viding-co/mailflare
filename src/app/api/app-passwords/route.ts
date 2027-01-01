@@ -7,6 +7,7 @@ import { requireSessionUser } from "@/lib/api/auth";
 import { recordAuthActivity } from "@/lib/auth/activity";
 import { availableAppPasswordProtocols } from "@/lib/auth/app-passwords";
 import { isListedAsAppPassword } from "@/lib/auth/app-password-utils";
+import { iphoneAccounts } from "@/lib/auth/iphone-accounts";
 import { hasValidSessionMutationOrigin } from "@/lib/auth/origin";
 import { getSessionTokenFromRequestHeaders } from "@/lib/auth/session";
 import { consumeStepUpGrant } from "@/lib/auth/webauthn/grants";
@@ -41,7 +42,7 @@ export async function GET(request: Request) {
 	const appPasswords = rows
 		.filter(isListedAsAppPassword)
 		.map(({ kind, scopes, ...row }) => ({ ...row, legacy: kind !== "app", protocols: parseScopes(scopes) }));
-	return NextResponse.json({ appPasswords, availableProtocols: await availableAppPasswordProtocols(env), jmapSessionUrl: jmapSessionUrl(env, request) }, { headers: NO_STORE });
+	return NextResponse.json({ appPasswords, availableProtocols: await availableAppPasswordProtocols(env), jmapSessionUrl: jmapSessionUrl(env, request), iphoneAccounts: iphoneAccounts(env) }, { headers: NO_STORE });
 }
 
 /**

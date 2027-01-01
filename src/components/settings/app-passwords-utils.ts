@@ -18,7 +18,7 @@ export async function loadAppPasswords(): Promise<AppPasswordList> {
 	const res = await authFetch("/api/app-passwords");
 	const data = (await res.json().catch(() => ({}))) as Partial<AppPasswordList> & { error?: unknown };
 	if (!res.ok || !data.appPasswords || !data.availableProtocols) throw requestError(data, "Could not load app passwords");
-	return { appPasswords: data.appPasswords, availableProtocols: data.availableProtocols };
+	return { appPasswords: data.appPasswords, availableProtocols: data.availableProtocols, iphoneAccounts: data.iphoneAccounts };
 }
 
 /** `stepUpToken` comes from the confirmation dialog; a 401 here means that proof was refused, not that the session ended. */
@@ -32,6 +32,18 @@ export async function createAppPassword(input: NewAppPassword, stepUpToken: stri
 	const data = (await res.json().catch(() => ({}))) as Partial<CreatedAppPassword> & { error?: unknown; code?: unknown };
 	if (!res.ok || !data.key || !data.id) throw requestError(data, "Could not create the app password");
 	return { id: data.id, key: data.key, name: input.name, protocols: data.protocols ?? input.protocols, mailboxIds: data.mailboxIds ?? input.mailboxIds };
+}
+
+/** A short-lived link to the Apple profile that adds this mailbox to an iPhone. */
+export async function requestIphoneProfile(email: string, key: string): Promise<string> {
+	const res = await authFetch("/api/app-passwords/iphone-profile", {
+		method: "POST",
+		headers: { "Content-Type": "application/json" },
+		body: JSON.stringify({ email, key }),
+	});
+	const data = (await res.json().catch(() => ({}))) as { url?: string; error?: unknown };
+	if (!res.ok || !data.url) throw new Error("Could not prepare the iPhone profile");
+	return data.url;
 }
 
 export async function revokeAppPassword(id: string): Promise<void> {

@@ -178,6 +178,11 @@ export const appPasswordCreateSchema = z.object({
 	stepUpToken: z.string().min(8).max(200).optional(),
 });
 
+export const iphoneProfileSchema = z.object({
+	email: z.string().trim().toLowerCase().max(320),
+	key: z.string().regex(/^[0-9A-Za-z]{16}$/),
+});
+
 export const passkeyRegistrationSchema = passkeyCeremonySchema.extend({
 	name: z.string().trim().max(100).optional().default(""),
 	stepUpToken: z.string().min(8).max(200).optional(),

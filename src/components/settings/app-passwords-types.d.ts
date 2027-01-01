@@ -16,6 +16,8 @@ export type AppPasswordList = {
 	availableProtocols: string[];
 	/** Full `/jmap/session` URL from APP_URL or the request origin, for apps that do not do /.well-known discovery. */
 	jmapSessionUrl?: string;
+	/** Addresses this server can install on an iPhone; empty when it has no ActiveSync server. */
+	iphoneAccounts?: string[];
 };
 
 export type NewAppPassword = {

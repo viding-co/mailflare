@@ -51,6 +51,10 @@ interface CloudflareEnv {
 	/** "off" disables the RDAP domain-age check in spam analysis. */
 	SPAM_DOMAIN_AGE_CHECK?: string;
 	AGENT_RATE_LIMIT?: RateLimit;
+	/** Origin of the ActiveSync server (deploy/activesync) that puts mailboxes on iPhones; unset hides the install button. */
+	ACTIVESYNC_URL?: string;
+	/** Comma-separated addresses that get the install button. */
+	ACTIVESYNC_ACCOUNTS?: string;
 	/**
 	 * Backblaze B2 storage. When all four are set, B2 replaces the R2 binding for raw mail, attachments, Drive,
 	 * avatars, branding and backups. B2_ENDPOINT is the S3-compatible host, e.g. s3.us-west-004.backblazeb2.com.
