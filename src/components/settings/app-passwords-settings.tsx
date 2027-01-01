@@ -15,6 +15,7 @@ import { ClientRequestError } from "@/lib/http/client-error";
 import { formatUserDate } from "@/lib/time/utils";
 import type { AppPasswordList, AppPasswordSummary, CreatedAppPassword } from "./app-passwords-types";
 import { appPasswordProtocolName, createAppPassword, groupAppPassword, loadAppPasswords, revokeAppPassword } from "./app-passwords-utils";
+import { IphoneInstall } from "./iphone-install";
 import { buildSignInQrPayload } from "./sign-in-qr-utils";
 import { useSecurityStatus } from "./security-status-store";
 import { StepUpDialog } from "./step-up-dialog";
@@ -122,6 +123,7 @@ export function AppPasswordsSettings() {
 
 	return (
 		<div className="space-y-6">
+			<IphoneInstall accounts={list?.iphoneAccounts ?? []} onCreated={refresh} />
 			<p className="text-sm text-neutral-500">{t("appPasswords.description")}</p>
 			{created ? (
 				<div className="space-y-3 rounded-2xl bg-neutral-50 p-4">

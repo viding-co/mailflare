@@ -22,6 +22,16 @@ TODO: Which of IMAP, SMTP and calendar and contacts sync (CalDAV/CardDAV) are re
 | Username | Any value |
 | Password | The app password |
 
+## Install on an iPhone
+
+Only on servers with an ActiveSync server, for the addresses your administrator chose.
+
+1. On the iPhone, open **Settings → App passwords** in Safari. Do this at home or at the office; elsewhere the iPhone may refuse.
+2. Under **Install on iPhone**, tap **Install**, and confirm it is you.
+3. Tap **Allow**, then open the iPhone's **Settings → Profile Downloaded → Install** within 8 minutes.
+
+The iPhone appears under **Your app passwords** as "iPhone". Revoke it there if the phone is lost.
+
 ## Remove access
 
 The list under **Your app passwords** shows when and where each was last used. Revoke any you don't recognize.
